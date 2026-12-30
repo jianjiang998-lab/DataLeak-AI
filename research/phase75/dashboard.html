@@ -1,0 +1,40 @@
+<!doctype html><html lang="zh-CN"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLeak AI · 没有原图时的误报</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#172f33;font:15px/1.65 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,94%);margin:28px auto 58px}header,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{font-weight:660;border-bottom:1px solid #c9d4d0;padding-bottom:17px}a{color:#146054;text-underline-offset:4px}h1{font-size:clamp(29px,4.1vw,46px);letter-spacing:-.035em;margin:28px 0 10px;line-height:1.22}h2{font-size:19px;margin:0}p{margin:7px 0;color:#4f6367}select,button{font:inherit;color:inherit;padding:7px 12px;border:1px solid #c8d2cd;border-radius:8px;background:white}button{cursor:pointer}section{background:white;border:1px solid #dbe1db;border-radius:16px;padding:23px;margin:15px 0}.top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.top div{border-radius:15px;background:#133f3b;color:white;padding:20px}.top div:last-child{background:#573523}.top strong{display:block;font-size:clamp(20px,3vw,34px);font-weight:650}
+.top small{color:#f4f7f3}.controls{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:18px;border-radius:12px;background:#f1f5f1;padding:13px 16px}output{font-weight:bold}input{min-width:100px;flex:1;accent-color:#126351;cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;border-bottom:1px solid #e0e6e2;padding:11px 4px}th{font-weight:500;color:#516678}td:first-child,th:first-child{text-align:left}tbody tr:nth-child(2) td{font-weight:650;color:#125f59}tbody tr:last-child td{border:none}.scroll{overflow:auto}small{color:#526669}aside{padding:14px 16px;background:#fcf2e6;margin:15px 0 0;border-radius:9px;color:#593b23}.bar{display:flex;margin:6px 0 14px;border-radius:6px;height:20px;background:#e8efeb;overflow:hidden}.bar span{background:#177567}.bar span+span{background:#e5a34e}.bar.alt span{background:#97573f}.bar.alt span+span{background:#e5a34e}.line{margin-top:12px}.line strong{font-size:16px}footer{margin-top:20px;color:#516678}.legend{font-size:13px}
+@media(max-width:670px){main{margin-top:14px}header{font-size:13px}.top{gap:8px}.top div{padding:12px}.top small{font-size:12px}section{padding:14px}th,td{font-size:12px;padding:8px 3px}small{font-size:12px}.scroll table{min-width:316px}.controls{gap:8px;padding:10px}.controls label{width:100%}}
+</style>
+<main><header><span>DataLeak AI　 /　研究记录　07.5</span><a href="tiny.html">上一阶段结果 ↗</a></header>
+<h1>图库里没有原图，系统会报多少次？</h1>
+<div class="row"><p>图库一万张。每组 960 张查询，仅 192 张有已知来源。两类查询采用相同变换。</p><select id="panel" aria-label="测试组"><option value="blind">独立复验组</option><option value="open">阈值开发组</option></select></div>
+<div class="top"><div><small>无原图查询中触发常规复核的张数</small><strong id="alerts"></strong><small id="rate"></small></div><div><small>分入额外核对的配对</small><strong id="separate"></strong><small>所有匹配仍可查看，未自动移除图片</small></div></div>
+<section><h2>01　调整复核分组</h2><p>提高分界值会把更多候选放进额外核对。候选竞争和颜色、细节规则保持不变。</p>
+<div class="controls"><label for="limit">模型分界值　<output id="value"></output></label><input type="range" id="limit" min="-5" max="4" value="-1" step=".25"><button id="reset">恢复 −1</button></div>
+<div id="bars"></div><p class="legend">每条横条均以原始报告中的对应配对总数为分母，橙色部分分入额外核对。</p>
+<div class="scroll"><table><thead><tr><th>列表</th><th>正确配对</th><th>错误配对</th><th>精确率</th><th>召回率</th></tr></thead><tbody id="scores"></tbody></table></div><aside id="trade"></aside></section>
+<section><h2>02　原定分界值的对照</h2><p>本表固定使用 −1，拖动上方滑块仅影响模拟结果。</p><div class="scroll"><table><thead><tr><th>实验</th><th>命中</th><th>误报</th><th>无原图警报</th></tr></thead><tbody id="fixed"></tbody></table></div><small id="interval"></small></section>
+<section><h2>03　复核建议</h2><p>一张无来源查询可能触发多对误报。警报数对查询去重，错误配对数逐对计数。请检查“需要额外核对”列表里的颜色变化、重复纹理和可能的多重来源。模型分值没有经过概率校准。</p><small>使用花卉和纹理图像生成裁剪，类别和编辑方式配平，图库在各阶段共享。独立复验指本阶段换用新的查询来源。</small></section>
+<footer><a href="../research/PHASE75.md">方法与边界</a>　 <a href="../research/results/phase75/scores.csv">固定结果</a>　 <a href="../research/results/phase75/pairs.csv">逐对证据</a></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script><script>
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent),pct=v=>(100*v).toFixed(1)+'%',tr=xs=>'<tr>'+xs.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function metrics(xs){const tp=xs.filter(x=>x.truth==='1').length,fp=xs.length-tp,alerts=new Set(xs.filter(x=>x.present==='0').map(x=>x.q)).size;return {tp,fp,alerts,prec:xs.length?pct(tp/xs.length):'—',rec:pct(tp/192)}}
+function draw(){
+ const key=$('panel').value,cut=Number($('limit').value);
+ $('value').textContent=cut.toFixed(2);
+ const all=D.pairs.filter(p=>p.scope===key&&p.all==='1');
+ const warn=p=>['weak','competing'].includes(p.reason)||(p.margin!==''&&Number(p.margin)<cut);
+ const a=metrics(all),b=metrics(all.filter(p=>!warn(p))),c=metrics(all.filter(warn));
+ $('alerts').textContent=b.alerts+' / 768';$('rate').textContent='原始警报率 '+pct(a.alerts/768)+' → 常规列表 '+pct(b.alerts/768);
+ $('separate').textContent=c.fp+' 对误报，'+c.tp+' 对真匹配';
+ $('bars').innerHTML=['tp','fp'].map((s,i)=>'<div class="line"><strong>'+(i?'错误配对':'正确配对')+'</strong><small>常规 '+b[s]+'　额外核对 '+c[s]+'</small></div><div class="bar '+(i?'alt':'')+'"><span style="width:'+pct(b[s]/Math.max(a[s],1))+'"></span><span style="flex:1"></span></div>').join('');
+ $('scores').innerHTML=[a,b,c].map((r,i)=>tr([['全部','常规复核','额外核对'][i],r.tp,r.fp,r.prec,r.rec])).join('');
+ $('trade').textContent='如果只查看常规列表，会少看 '+c.fp+' 对误报，也会漏掉 '+c.tp+' 对正确匹配。人工复核前请勿据此删除图片。';
+ const labels={all:'全部配对',rules:'仅规则 · 常规',priority:'规则和模型 · 常规'};
+ $('fixed').innerHTML=D.scores.filter(r=>r.scope===key&&labels[r.method]).map(r=>tr([labels[r.method],r.tp,r.fp,r.alerts+' / '+r.absent])).join('');
+ $('interval').textContent='分层前后常规列表的精确率差值，按查询分层重采样 3,000 次，95% 区间为 '+D.ci[key].precision.map(x=>(x*100).toFixed(2)).join(' 至 ')+' 个百分点。';
+}
+$('panel').onchange=draw;$('limit').oninput=draw;$('reset').onclick=()=>{$('limit').value=-1;draw()};draw();
+</script></html>

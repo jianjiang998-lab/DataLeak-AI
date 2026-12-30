@@ -1,0 +1,12 @@
+{
+  "repo": "timm/vit_small_patch14_dinov2.lvd142m",
+  "revision": "4610ca143709d58a633b6397a74412c2c3842454",
+  "dim": 384,
+  "device": "mps",
+  "batch_size": 16,
+  "images": 11694,
+  "load_s": 0.246,
+  "extract_s": 135.268,
+  "images_s": 86.45,
+  "max_sampled_driver_mib": 1202.7
+}

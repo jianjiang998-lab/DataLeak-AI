@@ -1,0 +1,2 @@
+scope,method,tp,fp,fn,precision,recall,f1
+full,efficient,290,7,310,0.976431,0.483333,0.6466

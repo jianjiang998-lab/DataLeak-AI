@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>DataLeak AI · 数据集审查</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;color:#192637;margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header{background:#111f30;color:white}nav,main{width:min(1120px,93%);margin:auto}nav,.row,.brand,.actions,.metrics,.tabs{display:flex;align-items:center;gap:12px}
+nav{height:65px;justify-content:space-between}.brand{font-size:19px;font-weight:700;letter-spacing:-.5px}.brand span{color:#5ce2c1}small,.muted,footer{color:#637287;font-size:13px}
+nav small{color:#c2d2e2}nav i{display:inline-block;width:7px;height:7px;border-radius:100%;background:#47dab3;margin-right:7px}
+main{padding:30px 0}.row{justify-content:space-between;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.6px}h2{font-size:17px}h3{font-size:15px}
+button,select{cursor:pointer;background:white;font:inherit;border-radius:8px;border:1px solid #d6deea;padding:8px 14px;color:inherit;font-weight:500}
+button:hover,select:hover{border-color:#577080;background:#f2f7f9}.primary,.primary:hover{background:#087669;color:white;border-color:#087669}.primary:hover{background:#065e55}
+#subtitle{overflow-wrap:anywhere;margin-top:5px}.card,.metrics{background:white;border:1px solid #e1e6ee;border-radius:14px}
+.metrics{margin:22px 0;gap:0;padding:20px 0}.metrics div{padding:0 24px;width:25%}.metrics div+div{border-left:1px solid #e3e8ee}
+b.num{display:block;font-size:30px;letter-spacing:-1px;font-variant-numeric:tabular-nums}.metrics div:nth-child(3) b{color:#aa5715}.metrics div:last-child b{color:#087669}
+.tabs{gap:26px;border-bottom:1px solid #d9e0e7;margin-bottom:18px}.tabs button{background:none;border:0;border-radius:0;padding:8px 2px 12px;color:#56657b}.tabs .on{font-weight:650;color:#087669;box-shadow:inset 0 -3px #087669}
+.grid{display:grid;grid-template-columns:325px minmax(0,1fr);gap:18px}.card{padding:22px;min-width:0}aside.card{padding:0;overflow:hidden}aside .row{padding:15px 16px;border-bottom:1px solid #edf0f5}
+select{font-size:13px;padding:5px 7px}#list{overflow:auto;height:421px}.item{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid #edf0f5;border-radius:0;text-align:left;padding:13px 16px}
+.item.active{background:#e7f6f2;box-shadow:inset 3px 0 #088776}.item span{min-width:0;flex:auto}.item strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:600 13px/1.8 ui-monospace,monospace}
+.item img{border-radius:7px;background:#17222c;object-fit:contain}.item small{font-size:12px}.tag{border-radius:6px;background:#e3f4ee;color:#147662;padding:4px 9px;font-size:12px;white-space:nowrap}
+.tag.wait{color:#995517;background:#fff2de}.images{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:16px 0}.images div{min-width:0}.plate{display:grid;place-items:center;background:#111b29;position:relative;border-radius:10px;height:204px}
+.plate em{position:absolute;top:12px;left:12px;font:600 11px ui-monospace,monospace;background:#334155;color:#ecf2ff;padding:4px 9px;border-radius:5px}
+.plate img{width:90%;height:78%;max-height:176px;object-fit:contain}.path{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere;margin-top:9px}
+.evidence{padding:13px;background:#f5f7fa;border-radius:9px;color:#465772;font-size:13px}.actions{margin-top:16px;justify-content:flex-end;flex-wrap:wrap}.actions small{margin-right:auto}.actions button{font-size:13px}
+footer{padding:18px 2px;line-height:1.9}a{color:#087669}#warnings{color:#a04812;overflow-wrap:anywhere}details{margin-top:10px}summary{cursor:pointer}
+.study{display:grid;grid-template-columns:1fr 1fr;gap:18px}.study p{margin:10px 0;color:#53647a}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}th,td{padding:11px 6px;border-bottom:1px solid #e4e9ee}th{color:#5b687c;font-weight:500}
+td:first-child,th:first-child{text-align:left}.study:not(#visionStudy) tr:last-child td{color:#087669;font-weight:600}.track{background:#edf1f5;border-radius:6px;overflow:hidden;margin:6px 0 13px}.track div{background:#0b8c78;height:9px}.study h3{margin-top:18px}
+[hidden]{display:none!important}.empty{padding:36px;color:#5b687c}button:disabled{opacity:.6;cursor:default}
+@media(max-width:820px){.grid,.study{grid-template-columns:1fr}#list{height:164px}.metrics{flex-wrap:wrap;padding:10px 0}.metrics div{width:50%;padding:6px 18px}.metrics div:nth-child(3){border:0}b.num{font-size:23px}.card{padding:15px}.plate{height:160px}.plate img{max-height:129px}.images{gap:8px}h1{font-size:23px}nav small{font-size:11px}.actions{gap:7px}.actions small{width:100%}main{padding:18px 0}.path{font-size:11px}}
+
+#models{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:0 0 15px;color:#516077;font-size:13px}
+#models strong{color:#126c61}.scores{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.scores div{padding:9px 12px;flex:1;background:#f3f6fb;border-radius:9px;min-width:136px}
+.scores strong{font:600 15px ui-monospace,monospace}.scores small{font-size:12px}
+.scores .pass{background:#e9f7f3;color:#086459}
+.scores b{font-size:12px}.scores .row{gap:7px}
+#visionStudy table{margin-top:14px}#visionStudy small{display:block;margin:12px 0 0}
+.plate svg{width:92%;height:88%;max-height:188px}.plate em{pointer-events:none}.plate .tagcrop{color:#8cf5d5;background:#0d443e}
+.localtools{margin:0 0 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.localtools button{font-size:12px;padding:6px 12px}
+.localtools .on{background:#0a7668;color:white;border-color:#0a7668}.plate .magnify{display:none}
+@media(max-width:820px){.plate svg{max-height:133px}.plate em{top:4px;left:4px;padding:3px 5px;font-size:9px}}
+</style>
+<header><nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5"><rect x="3" y="3" width="19" height="19" rx="5" stroke="#58e3c3"/><rect x="10" y="10" width="19" height="19" rx="5" stroke="#fff"/></svg><div>DataLeak <span>AI</span></div></div><small><i></i>本地离线报告　 /　 v0.3.5</small></nav></header>
+<main>
+<div class="row"><div><h1>跨集合图片审查</h1><p class="muted" id="subtitle"></p></div><button class="primary" id="save">↓　导出复核清单</button></div>
+<section class="metrics" id="metrics"></section>
+<div id="models" hidden></div><div id="warnings"></div>
+<div class="tabs"><button class="on" id="reviewTab">图片配对</button><button id="visionStudyTab" hidden>视觉模型评测</button><button id="studyTab" hidden>泄漏实验</button></div>
+<section class="grid" id="review"><aside class="card"><div class="row"><h3 id="count"></h3><select id="filter" aria-label="筛选图片对"><option value="all">全部状态</option><option value="pending">待复核</option><option value="exact">完全相同</option><option value="yes">已确认</option><option value="no">已排除</option></select></div><div id="list"></div></aside><article class="card" id="detail"></article></section>
+<section class="study" id="visionStudy" hidden></section><section class="study" id="study" hidden></section>
+<footer><p id="note"></p><p id="source"></p></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), D=JSON.parse($('data').textContent), P=D.pairs, I=D.images;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const states=P.map(p=>p.kind==='exact'?'exact':'pending');
+const labels={pending:'待复核',exact:'完全相同',yes:'已确认',no:'已排除'};
+const names={embedding:'视觉模型新增',exact:'文件内容一致',similar:'原图相似',mirror:'水平翻转',rotate_cw:'顺时针 10°',rotate_ccw:'逆时针 10°',zoom:'中心裁剪'};
+let selected=Math.max(0, P.findIndex(p=>p.kind==='rotate_cw'||p.kind==='rotate_ccw'));
+if(!D.study)selected=Math.max(0,P.findIndex(p=>p.kind==='embedding'));
+$('subtitle').textContent=D.name+'　 /　'+['train','val','test'].map(s=>[s,I.filter(i=>i.split===s).length]).filter(v=>v[1]).map(v=>v.join(' · ')).join('　　 ')+(D.study?'　 /　演示数据':'');
+const modelNames={dinov2:'DINOv2',clip:'CLIP'};
+const modelStats=Object.entries(D.settings.encoders||{});
+if(modelStats.length){
+ $('models').hidden=false;
+ $('models').innerHTML=modelStats.map(([k,m])=>'<span><strong>'+modelNames[k]+'</strong>　'+m.dim+' 维　'+esc(m.device.toUpperCase())+'　'+m.extract_s.toFixed(2)+' 秒</span>').join('')+(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(D.settings.encoder)?'':'<span>模型新增 '+P.filter(p=>p.kind==='embedding'||p.kind==='adaptive').length+' 对</span>');
+ if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(D.settings.encoder))$('filter').add(new Option('模型新增','embedding'));
+}
+if(D.settings.cache){
+ const c=D.settings.cache;
+ $('models').insertAdjacentHTML('beforeend','<span>复用 '+Number(c.reused_queries)+' 次查询 · 新查 '+Number(c.new_queries)+' 次 · 新编码 '+Number(c.encoded_images)+' 张</span>');
+}
+const fusion=D.settings.fusion;
+if(fusion){
+ $('models').insertAdjacentHTML('afterbegin','<strong>融合查重 · Top '+Number(fusion.k)+'</strong>');
+ names.embedding='融合模型新增';
+}
+if(D.settings.local){
+ names.local='局部匹配新增';
+ $('models').insertAdjacentHTML('beforeend','<strong>局部新增 '+Number(D.settings.local.added)+' 对 · '+Number(D.settings.local.seconds).toFixed(1)+' 秒</strong>');
+ $('filter').add(new Option('局部新增','local'));
+ const firstLocal=P.findIndex(p=>p.kind==='local');
+ if(firstLocal>=0)selected=firstLocal;
+}
+if(D.settings.geometry_branch){
+ names.geometry='几何匹配新增';
+ const g=D.settings.geometry_branch;
+ $('models').insertAdjacentHTML('beforeend','<strong>几何新增 '+Number(g.added)+' 对 · '+Number(g.seconds).toFixed(1)+' 秒</strong>');
+ $('filter').add(new Option('几何新增','geometry'));
+ const first=P.findIndex(p=>p.kind==='geometry');
+ if(first>=0)selected=first;
+}
+if(D.settings.adaptive){
+ const meta=D.settings.adaptive;
+ names.adaptive='自适应融合';
+ names.angle='旋转搜索新增';
+ names.rectified=['retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)?'几何验证通过':'几何校正新增';
+ if(['rectify','retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant))$('filter').add(new Option(names.rectified,'rectified'));
+ if(['generalize-angle','rectify','retrieve'].includes(meta.variant))$('filter').add(new Option('旋转搜索新增','angle'));
+ if(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
+   if(['priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
+    const n=meta.groups.reduce((s,g)=>s+g.uncertain,0);
+    $('filter').add(new Option('常规复核','primary'));
+    $('filter').add(new Option('需要额外核对','uncertain'));
+    $('models').insertAdjacentHTML('afterbegin','<strong>常规复核 '+(P.length-n)+' 对 · 额外核对 '+n+' 对</strong>');
+   }
+   if(['tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
+    names.tiny=meta.variant==='native'?'高分辨率局部定位':meta.variant==='shear'?'错切校正检索':meta.variant==='footprint'?'原图尺度核验':meta.variant==='consensus'?'局部一致性核验':meta.variant==='precise'?'截图复核与学习式核验':meta.variant==='joint'?'联合排序与局部核验':meta.variant==='robust'?'复合变换与局部校正':meta.variant==='micro'?'微区描述与校正':'极小裁剪对齐';
+    $('filter').add(new Option(names.tiny,'tiny'));
+    for(const [key,title] of [['fine','极端裁剪补查'],['micro','微区描述器'],['chroma','色偏补查'],['tiny','初始窗口校正']]){
+      const count=P.filter(p=>p.alignment?.descriptor===key).length;
+      if(count)$('filter').add(new Option(title+' · '+count,'route_'+key));
+    }
+    $('models').insertAdjacentHTML('beforeend','<strong>极小裁剪补查 '+meta.groups.reduce((s,g)=>s+g.aligned,0)+' 对</strong>');
+   }
+   names.embedded='截图内照片';
+   $('filter').add(new Option(names.embedded,'embedded'));
+   $('models').insertAdjacentHTML('afterbegin','<strong>候选排序 · 几何核验 '+meta.groups.reduce((s,g)=>s+g.registered,0)+' 对 · 截图定位 '+meta.groups.reduce((s,g)=>s+g.embedded,0)+' 对</strong>');
+ }else $('models').insertAdjacentHTML('afterbegin','<strong>自适应 · '+({retrieve:'密集局部检索',rectify:'几何校正与局部匹配',full:'LightGlue',lite:'轻量版',generalize:'跨域评分','generalize-angle':'跨域评分和旋转搜索'})[meta.variant]+(meta.variant==='retrieve'?'　候选新增 '+meta.groups.reduce((s,g)=>s+g.extended-g.candidates,0)+' 对 · 评分回退阈值 0.80':'　阈值 '+Number(meta.threshold).toFixed(3))+'</strong>');
+ if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant))$('filter').add(new Option('自适应融合','adaptive'));
+ $('filter').add(new Option('有裁剪框','hasbox'));
+ const first=P.findIndex(p=>p.adaptive&&p.local);
+ if(first>=0)selected=first;
+}
+function plate(x,side,p,zoom=false){
+ const url='data:image/jpeg;base64,'+x.thumb;
+ if((p.registration||p.alignment)&&side==='left'){
+  const points=(p.registration||p.alignment).quad.map(([a,b])=>Number(a)*x.size[0]+','+Number(b)*x.size[1]).join(' ');
+  return '<svg role="img" aria-label="右图边界反投影" viewBox="0 0 '+x.size.join(' ')+'"><image href="'+url+'" width="100%" height="100%" preserveAspectRatio="none"/><polygon points="'+points+'" stroke="#44ffd2" stroke-width="2.5" fill="none" vector-effect="non-scaling-stroke"/></svg><em>'+x.split.toUpperCase()+'</em>';
+ }
+ if(!p.local||p.local.side!==side)return '<img src="'+url+'" alt="样本缩略图"><em>'+x.split.toUpperCase()+'</em>';
+ const [W,H]=x.size, [a,b,w,h]=p.local.box;
+ const xy=[W*a/96,H*b/96,W*w/96,H*h/96];
+ const [tw,th]=I[side==='left'?p.b:p.a].size;
+ const view=zoom?[0,0,tw,th].join(' '):'0 0 '+W+' '+H;
+ const reflect=zoom&&p.local.mirror?'translate('+tw+' 0) scale(-1 1)':'';
+ const frame=zoom?'':'<rect x="'+xy[0]+'" y="'+xy[1]+'" width="'+xy[2]+'" height="'+xy[3]+'" fill="none" stroke="#44ffd2" stroke-width="2.5" vector-effect="non-scaling-stroke"/>';
+ const clip=zoom?'<clipPath id="cropclip"><rect width="'+tw+'" height="'+th+'"/></clipPath>':'';
+ const ox=zoom?-tw*a/w:0,oy=zoom?-th*b/h:0;
+ return '<svg role="img" aria-label="推测的裁剪区域" viewBox="'+view+'" style="'+(zoom?'width:90%;height:78%;max-height:176px':'')+'">'+clip+'<image href="'+url+'" x="'+ox+'" y="'+oy+'" width="'+(zoom?tw*96/w:W)+'" height="'+(zoom?th*96/h:H)+'" preserveAspectRatio="none" transform="'+reflect+'" '+(zoom?'clip-path="url(#cropclip)"':'')+'/>'+frame+'</svg><em class="tagcrop">'+x.split.toUpperCase()+'</em>';
+}
+function localTools(p){
+ if(D.previews?.[selected])return '<div class="localtools"><button id="project" aria-pressed="false">对齐放大左图</button><small>按右图边界从原图取样，深灰色表示超出范围</small></div>';
+ if(!p.local)return '';
+ const l=p.local,area=100*l.box[2]*l.box[3]/(96*96);
+ return '<div class="localtools"><button id="expand" aria-pressed="false">放大匹配区域</button><small>推测保留面积 '+area.toFixed(1)+'%'+(l.mirror?' · 放大时水平翻转':'')+'</small></div>';
+}
+function scores(p){
+ if(p.adaptive){
+  const z=p.adaptive;
+  const cards=[['网络评分',z.score],['分块相似度',z.tile],['对齐相关',z.aligned],['高频相关',z.detail]];
+  return '<div class="scores">'+cards.map(([label,v])=>'<div><b>'+label+'</b><strong>　'+(v==null?'—':Number(v).toFixed(3))+'</strong></div>').join('')+'</div><small>SIFT 内点 '+z.sift+'　LightGlue '+(z.glue==null?'未调用':'内点 '+z.glue)+'　'+(z.previous?'v0.4 已命中':'v0.4 未命中')+'。网络分数只用于排序和筛选。</small>';
+ }
+ if(!p.scores)return '';
+ if(fusion){
+  const card=(name,value,note,pass=false)=>'<div class="'+(pass?'pass':'')+'"><span class="row"><b>'+name+'</b><strong>'+value.toFixed(4)+'</strong></span><small>'+note+'</small></div>';
+  if(p.local){
+   const l=p.local;
+   return '<div class="scores">'+card("灰度相关",l.intensity,"阈值 0.9700",true)+card("细节相关",l.detail,"强匹配阈值 0.8000",l.detail>=.8)+card("DINOv2 局部",l.token,"辅助阈值 0.3500",l.token>=.35)+'</div><details><summary>局部匹配规则与全图分数</summary><small>灰度相关至少 0.97，细节相关至少 0.80。若细节相关在 0.55 至 0.80 之间，还需局部特征达到 0.35。分数仅供复核。</small><p>DINOv2 '+p.scores.dinov2.toFixed(4)+'　CLIP '+p.scores.clip.toFixed(4)+'</p></details>';
+  }
+  const assets=[card("DINOv2",p.scores.dinov2,"余弦相似度"),card("CLIP",p.scores.clip,"余弦相似度")];
+  if(p.fusion!=null){
+    assets.unshift(card("融合得分",p.fusion,"阈值 "+fusion.threshold.toFixed(4),true));
+    assets.push(card("灰度结构",p.structure,"对齐后相关系数"));
+  }
+  return '<div class="scores">'+assets.join('')+'</div>'+(p.gaps?'<details><summary>与其他候选的分差</summary><small>各项取两个检索方向中的较大分差。正值表示该配对至少在一个方向排名第一。</small><p>'+p.gaps.map((v,i)=>['DINOv2','CLIP','灰度结构'][i]+' '+v.toFixed(4)).join('　·　')+'</p></details>':'');
+ }
+ return '<div class="scores">'+Object.entries(p.scores).map(([k,v])=>{
+ const threshold=D.settings.thresholds[k],pass=v>=threshold;
+ return '<div class="'+(pass?'pass':'')+'"><span class="row"><b>'+modelNames[k]+'</b><strong>'+v.toFixed(4)+'</strong></span><small>余弦相似度 · 阈值 '+threshold.toFixed(3)+'</small></div>';
+ }).join('')+'</div>';
+}
+if(D.skipped.length)$('warnings').innerHTML='<details><summary>有 '+D.skipped.length+' 个文件读取失败，扫描结果不完整</summary>'+D.skipped.map(x=>esc(x.path)+' · '+esc(x.reason)).join('<br>')+'</details>';
+if(P.some(p=>p.alignment?.supplemental))$('filter').add(new Option('全库补查命中','supplemental'));
+if(D.benchmarkLabels){
+ $('filter').add(new Option('实验误报','false_alarm'));
+ $('filter').add(new Option('已知同源','true_copy'));
+ if(D.regionLabels){
+   $('filter').add(new Option('同源错位','misplaced'));
+   $('filter').add(new Option('位置正确','localized'));
+   $('source').textContent='模拟裁剪复测 · '+D.regionLabels+'。按原图编号及九点投影误差核对，标签在扫描结束后添加。';
+ }else $('source').innerHTML='这份本地复测报告使用 <a href="https://cs.stanford.edu/~acoates/stl10/">STL-10</a>。同源关系按原图编号核对，标签仅用于评估，不参与模型打分。';
+}
+function excluded(){return [...new Set(P.filter((p,i)=>['exact','yes'].includes(states[i])).map(p=>I[p.a].path))]}
+function caution(p){
+ const r=p.review;
+ const source=p.alignment?.descriptor;
+ const route=source==='fine'?'极端裁剪补查':source==='micro'?'微区描述器':source==='chroma'?'色偏补查':source==='tiny'?'初始窗口校正':'';
+ const context=route?'<strong>'+route+'</strong>　检索方向 '+Number(p.alignment.angle)+'° · 已进行局部校正'+(p.alignment.joint_rank?' · 联合排序第 '+Number(p.alignment.joint_rank)+' 名':'')+'<br>':'';
+ if(!r)return '';
+ const title=p.alignment?.supplemental?'全库补查命中，请放大检查轮廓、外圈及相似纹理。':r.reason==='native'?'高分辨率局部定位补报，请检查外圈和重复图案。':r.reason==='shear'?'错切校正后补报，请对照原图检查边缘和重复图案。':r.reason==='realign'?'多角度重新对齐后匹配，请重点核对外圈细节。':r.reason==='soft'?'低对比度区域的补充匹配，请检查颜色和轮廓。':r.reason==='footprint'?'原图尺度下局部一致，请检查重复图案和边缘。':r.reason==='agreement'?'局部边缘与颜色一致，仍需复核重复纹理。':r.reason==='learned'?'学习式核验额外提议，请检查图片边缘与细节。':r.reason==='competing'?'有其他候选更接近查询图，仍可能存在多个真实来源。':r.reason==='weak'?'颜色与细节一致性偏低，检查重复纹理和调色。':r.reason==='margin'?'局部特征与训练中的错误匹配接近，请检查颜色、纹理和边缘。':'';
+ return '<div class="evidence">'+context+(title?'<strong>额外核对 · '+title+'</strong><br>':'')+'局部误差 '+Number(r.error).toFixed(2)+'　与最佳候选相差 '+Number(r.gap).toFixed(2)+'　高频相关 '+Number(r.detail).toFixed(3)+(r.margin==null?'':'　模型分值 '+Number(r.margin).toFixed(2))+'。误差越小，局部越接近。分值低于 −1 时需额外核对。</div>';
+}
+function render(){
+ $('metrics').innerHTML=[['已扫描图片',I.length],['完全相同的配对',states.filter(v=>v==='exact').length],['待复核的配对',states.filter(v=>v==='pending').length],['建议移出的图片',excluded().length]].map(([s,n])=>'<div><small>'+s+'</small><b class="num">'+n.toLocaleString()+'</b></div>').join('');
+ const f=$('filter').value, visible=P.map((p,i)=>i).filter(i=>f==='all'||states[i]===f||P[i].kind===f||(f==='supplemental'&&P[i].alignment?.supplemental)||(f==='misplaced'&&P[i].positionError>0.1)||(f==='localized'&&Number.isFinite(P[i].positionError)&&P[i].positionError<=0.1)||(f==='hasbox'&&P[i].local)||(f==='primary'&&!P[i].review?.reason)||(f==='uncertain'&&P[i].review?.reason)||(f.startsWith('route_')&&P[i].alignment?.descriptor===f.slice(6))||P[i].benchmark===f);
+ if(!visible.includes(selected))selected=visible[0];
+ $('count').textContent='匹配列表 · '+visible.length;
+ const list=$('list');
+ list.innerHTML=visible.map(i=>{const a=I[P[i].a];return '<button class="item '+(i===selected?'active':'')+'" data-id="'+i+'"><img width="45" height="45" loading="lazy" src="data:image/jpeg;base64,'+a.thumb+'" alt=""><span><strong>'+esc(a.path.split('/').pop())+'</strong><small>'+a.split+' ↔ '+I[P[i].b].split+(P[i].review?.reason?' · 额外核对':'')+'</small></span><div class="tag '+(states[i]==='pending'?'wait':'')+'">'+labels[states[i]]+'</div></button>'}).join('');
+ const current=list.querySelector('.active');
+ if(current){const y=current.getBoundingClientRect().top-list.getBoundingClientRect().top;if(y<0||y+current.offsetHeight>list.clientHeight)list.scrollTop+=y}
+ const box=$('detail'),p=P[selected];
+ if(!p){box.innerHTML='<p class="empty">'+(P.length?'此筛选条件下没有配对。':'当前阈值下没有发现配对。仍可能存在未检测到的泄漏。')+'</p>';return}
+ const exact=p.kind==='exact';
+ const check=!p.benchmark?'':('<p style="margin-bottom:10px"><span class="tag '+(p.benchmark==='false_alarm'||p.positionError>0.1?'wait':'')+'">'+(p.benchmark==='false_alarm'?'实验误报 · 原图编号不同':p.positionError>0.1?'同源错位 · '+esc(p.edit):'已知同源 · '+esc(p.edit))+'</span></p>');
+ box.innerHTML=check+'<div class="row"><h2>对比证据　<small>#'+String(selected+1).padStart(3,'0')+'</small></h2><span class="tag">'+names[p.kind]+'</span></div><div class="images">'+[I[p.a],I[p.b]].map((x,k)=>'<div><div class="plate">'+plate(x,k===0?'left':'right',p)+'</div><p class="path">'+esc(x.path)+'</p><small>'+x.size.join(' × ')+' px</small></div>').join('')+'</div>'+localTools(p)+caution(p)+'<div class="evidence">'+(p.alignment?('极小裁剪对齐 · 初始角度 '+p.alignment.angle+'°，中心灰度相关 '+p.alignment.gray.toFixed(3)+'，细节相关 '+p.alignment.detail.toFixed(3)+'，全区相关 '+p.alignment.outer.toFixed(3)+'。绿线框出推测来源。请核对重复纹理。'):p.registration?((p.registration.method==='affine'?'仿射':'透视')+'校正 · '+(p.registration.reference?'双向比率匹配':'学习式局部匹配')+'。内点 '+Number(p.registration.inliers)+' / '+Number(p.registration.matched)+'，灰度相关 '+Number(p.registration.gray).toFixed(3)+'，细节相关 '+Number(p.registration.detail).toFixed(3)+'。绿线为右图边界在左图上的投影，可能超出画面。请核对同源性。'):p.angle?('以 '+Number(p.angle.angle)+'° 校正右图后检出。灰度相关 '+Number(p.angle.aligned).toFixed(3)+'，高频相关 '+Number(p.angle.detail).toFixed(3)+'。请人工核对局部细节。'):p.kind==='embedded'?('右侧绿框为截图中的照片位置。灰度相关 '+p.local.intensity.toFixed(3)+'，细节相关 '+p.local.detail.toFixed(3)+'。请放大核对。'):p.local?'绿色框为推测的裁剪区域。放大后可对照另一张图片的内容。':p.adaptive?'网络建议复核。没有可靠裁剪框，请检查两图的细节。':p.geometry?('RootSIFT 匹配 '+Number(p.geometry.matched)+' 个点，其中 '+Number(p.geometry.inliers)+' 个符合相同的几何变换。'+(p.geometry.flip?'已在匹配时水平翻转右图。':'')+'请核对重复纹理和相似场景。'):p.kind==='embedding'?(fusion?'融合模型建议复核。请核对两张图的细节和来源。':'模型相似度达到阈值，请核实两图是否同源。'):exact?'两个文件的 SHA-256 摘要相同，建议保留右侧样本。':(p.kind==='similar'?'原图比对':(p.side==='right'?'右图':'左图')+'经'+names[p.kind]+'后比对')+'　 ·　哈希距离 '+p.distance+' / 63　 ·　灰度相关系数 '+p.corr.toFixed(4))+'</div>'+scores(p)+'<div class="actions"><small>状态 · '+labels[states[selected]]+'</small>'+(exact?'':(states[selected]==='pending'?'':'<button data-set="pending">撤销判断</button>')+'<button data-set="no">不同来源</button><button class="primary" data-set="yes">确认同源</button>')+'</div>';
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){selected=Number(b.dataset.id);render()}};
+$('filter').onchange=render;
+$('detail').onclick=e=>{
+ if(e.target.id==='project'){
+  const p=P[selected],on=e.target.classList.toggle('on');
+  $('detail').querySelector('.plate').innerHTML=on?'<img src="data:image/jpeg;base64,'+D.previews[selected]+'" alt="对齐后的原图局部"><em>局部对齐</em>':plate(I[p.a],'left',p);
+  e.target.textContent=on?'查看完整图片':'对齐放大左图';e.target.setAttribute('aria-pressed',String(on));return
+ }
+ if(e.target.id==='expand'){
+  const p=P[selected],k=p.local.side==='left'?0:1,on=e.target.classList.toggle('on');
+  $('detail').querySelectorAll('.plate')[k].innerHTML=plate(I[k?p.b:p.a],p.local.side,p,on);
+  e.target.textContent=on?'查看完整图片':'放大匹配区域';e.target.setAttribute('aria-pressed',String(on));return
+ }
+ if(e.target.dataset.set){states[selected]=e.target.dataset.set;render()}};
+$('note').textContent='只读建议 · 按 test、val、train 的顺序优先保留。仅完全相同和已确认的配对会建议移出左图。判断只在当前页面有效，请在关闭前导出 JSON。模型分数和相关系数都不是概率。完全相同的文件始终保留在报告中。';
+$('save').onclick=()=>{
+ const payload={dataset:D.name,settings:D.settings,suggested_exclusions:excluded(),skipped:D.skipped,
+ reviews:P.map((p,i)=>({left:I[p.a].path,right:I[p.b].path,evidence:p.kind,registration:p.registration,alignment:p.alignment,review:p.review,angle:p.angle,adaptive:p.adaptive,local:p.local,geometry:p.geometry,scores:p.scores,fusion:p.fusion,structure:p.structure,gaps:p.gaps,status:states[i]}))};
+ const a=document.createElement('a');a.download='review.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+function table(rows){return '<div class="scroll"><table>'+rows.map((r,i)=>'<tr>'+r.map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+if(D.study){
+ $('studyTab').hidden=false;
+ $('source').innerHTML='演示图来自 Alpaydin 与 Kaynak 的 <a href="https://doi.org/10.24432/C50P49">UCI 手写数字</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），已缩放并生成变换副本。演示与查重评测使用不同原图。';
+ const {detection,summary}=D.study, pct=n=>(n*100).toFixed(1)+'%', alg=['字节一致','感知哈希','加灰度校验','加镜像','严格校验 + 镜像','多视图'];
+ $('study').innerHTML='<article class="card"><h2>能找到多少同源副本？</h2><p>独立复测集 · 300 张原图，220 张查询图。共 66,000 对，其中 120 对为已知同源。</p>'+table([['方法','精确率','召回率','误报'],...detection.map((r,i)=>[alg[i],pct(r.precision),pct(r.recall),r.fp])])+'<h3>多视图查回数量</h3><p>每种变换各 20 对，结果仅适用于本次构造条件。</p>'+['exact','jpeg','flip','contrast','crop','rotate'].map((v,i)=>['原样','JPEG','翻转','对比度','裁剪','旋转'][i]+' · '+detection.at(-1)[v]+' / 20<div class="track"><div style="width:'+detection.at(-1)[v]*5+'%"></div></div>').join('')+'</article><article class="card"><h2>重叠会让评估偏高多少？</h2><p>5 个随机种子的均值。用测试样本替换同类别训练样本，保持训练集大小不变。另留 400 张未混入的图作对照。</p>'+table([['模型','重叠','测试','对照','增量¹'],...summary.map(r=>[r.model,r.level+'%',r.test.toFixed(2)+'%',r.hold.toFixed(2)+'%',r.delta.toFixed(2)])])+'<p>¹ 测试与对照准确率之差，减去零重叠时的差值，单位为百分点。结果仅描述这批 8 × 8 手写数字，不能直接推断真实照片的表现。</p></article>';
+
+}
+if(D.cifarDemo) $('source').innerHTML='实验图片来自 <a href="https://www.cs.toronto.edu/~kriz/cifar.html">CIFAR-10</a>，由 Alex Krizhevsky、Vinod Nair 和 Geoffrey Hinton 创建。原图为 32 × 32 像素，复测时加入变换副本。';
+if(D.visionStudy){
+ $('visionStudyTab').hidden=false;
+ const methods={classic:'传统多视图',dinov2:'DINOv2',clip:'CLIP',both:'双模型交集',hybrid:'传统 + 双模型',hybrid_default:'固定 0.98',classic_dinov2:'传统 + DINOv2',classic_clip:'传统 + CLIP',joint:'分别校准'};
+ $('visionStudy').innerHTML=['cifar10','digits'].map(dataset=>{
+ const rows=D.visionStudy.filter(r=>r.dataset===dataset && r.split===(dataset==='digits'?'eval':'validation'));
+ if(!rows.length)return '';
+ const pct=v=>(v*100).toFixed(1)+'%';
+ return '<article class="card"><h2>'+(dataset==='digits'?'手写数字 · Digits':'自然图像 · CIFAR-10')+'</h2><p>复测集共 66,000 对，其中 120 对同源。</p>'+table([['方法','阈值','找回','误报','F1'],...rows.map(r=>[esc(methods[r.method]),r.threshold?esc(r.threshold):'—',Number(r.tp),Number(r.fp),pct(r.f1)])])+'<small>除固定阈值行外，模型阈值按各自开发集的 F1 选择。双模型交集要求两个分数都过线。分别校准一行按 DINOv2 / CLIP 顺序列出阈值，并保留传统方法的全部候选。</small></article>';
+ }).join('');
+}
+const tabs=['review','study','visionStudy'];
+for(const id of tabs)$(id+'Tab').onclick=()=>{for(const name of tabs){$(name).hidden=name!==id;$(name+'Tab').classList.toggle('on',id===name)}};
+render();
+</script></html>

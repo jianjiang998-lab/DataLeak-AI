@@ -1,0 +1,14 @@
+{
+  "delta_recall": [
+    0.006667,
+    0.04
+  ],
+  "delta_false_pairs": [
+    0.0,
+    0.0
+  ],
+  "candidates": 22025,
+  "entered": 228,
+  "eligible": 171,
+  "exact_p": 0.015625
+}

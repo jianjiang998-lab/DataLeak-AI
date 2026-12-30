@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复合裁剪与色偏 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f3;color:#183737;font:16px/1.65 system-ui,sans-serif}main{max-width:1050px;padding:28px clamp(14px,4vw,52px) 60px;margin:auto}header,.line,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{font-size:14px}a{color:#026356;text-underline-offset:4px}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-.04em;line-height:1.2;margin:40px 0 12px}p,small{color:#506567}section{background:white;border:1px solid #d8e2dc;border-radius:18px;padding:clamp(16px,3vw,32px);margin:22px 0}h2{font-size:20px;margin:0}p:last-child{margin-bottom:0}select{border-radius:8px;border:1px solid #94bcb6;padding:8px;color:inherit;background:#fff;font:inherit;max-width:100%}label{display:grid;gap:4px;font-size:14px}label:first-child{flex:1}#gain{font-size:clamp(22px,4vw,32px);line-height:1.3;font-weight:650;margin:30px 0 14px}.bar{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:64px 1fr 65px;margin:12px 0}.bar span{height:18px;background:#e8eeeb;border-radius:4px;overflow:hidden}.bar i{height:100%;display:block;background:#5c7286}.bar:last-child i{background:#00755f}b{text-align:right}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e3e9e6;text-align:right;padding:9px 4px}td:first-child,th:first-child{text-align:left}th{font-size:14px}.note{border-left:4px solid #a67638;padding:8px 16px;background:#fcf7ee;font-size:14px}.scroll{overflow:auto}footer{font-size:14px}@media(max-width:540px){td,th{padding:8px 2px;font-size:13px}label{width:100%}.bar{gap:6px}section{margin:15px 0}}
+</style>
+<main>
+<header><a href="index.html">← 实验总览</a><span>DataLeak AI　/　v0.9</span></header>
+<h1>裁剪、变形和偏色同时发生时</h1>
+<p>在万张图库中，先用 v0.8.5 查找来源。对没有匹配的图片，再用按颜色通道归一化的局部描述器搜索。下方可切换两组查询，按相同来源逐对比较。</p>
+<section>
+<div class="line">
+<label>查询集<select id="set"><option value="challenge">新测试 · 复合变换与色偏</option><option value="old">原测试 · 多种裁剪</option></select></label>
+<label>分组<select id="group"></select></label>
+</div>
+<div id="gain" aria-live="polite"></div>
+<div id="bars"></div>
+<div class="scroll"><table><thead><tr><th>版本</th><th>找回</th><th>漏检</th><th>误报</th><th>精确率</th></tr></thead><tbody id="values"></tbody></table></div>
+<p id="desc"></p><p class="note">两个测试集各含 480 个有来源查询和 144 个无来源查询。测试集难度不同，请在同一组内比较版本。所有额外核对结果都计入统计。</p>
+</section>
+<section><h2>独立翻拍复验</h2>
+<p>用 144 张新的屏幕翻拍测试。图库提供其中 96 张的参考图，另外 48 张用来检查无来源误报。</p>
+<table><thead><tr><th>数据组</th><th>版本</th><th>找回</th><th>误报</th><th>无来源误报</th></tr></thead><tbody id="field"></tbody></table>
+<small>开发组曾用于分析相似场景，不用于估计独立泛化。最后一列按查询张数统计，其他误报按图片对统计。</small></section>
+<footer><a href="../research/PHASE9.md">复现实验与限制</a>　·　<a href="../research/results/phase9/verified.csv">完整消融</a>　·　<a href="micro.html">第 8.5 阶段</a></footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), title={priority:'v0.8',micro:'v0.8.5',robust:'v0.9'}, labels={all:'全部查询','0.25-0.75':'面积 0.25%–0.75%','0.8-2':'面积 0.8%–2%','2-5':'面积 2%–5%',affine:'仿射',perspective:'透视',combined:'复合变换',recompressed:'多次压缩',shifted:'复合变换与额外偏色'}, row=vals=>'<tr>'+vals.map(x=>'<td>'+x+'</td>').join('')+'</tr>', pct=x=>(100*x).toFixed(1)+'%';
+function draw(){
+ const set=$('set').value, group=$('group').value;
+ const rows=data[set].filter(r=>r.scope===group),a=rows[0],b=rows[rows.length-1];
+ $('gain').textContent='从 '+a.tp+' 张提升到 '+b.tp+' 张，共 '+(+a.tp + +a.fn)+' 个来源';
+ $('bars').innerHTML=rows.map(r=>'<div class="bar">'+title[r.method]+'<span><i style="width:'+pct(r.recall)+'"></i></span><b>'+pct(r.recall)+'</b></div>').join('');
+ $('values').innerHTML=rows.map(r=>row([title[r.method],r.tp,r.fn,r.fp,pct(r.precision)])).join('');
+ $('desc').textContent=set==='old'?'沿用上一阶段的测试集，在已保存的首轮匹配上补查。':'每张都经历仿射、透视、偏色和多次压缩。其中一半再改变色调、亮度及宽高比。';
+}
+function change(){
+ const keys=new Set(data[$('set').value].map(r=>r.scope));
+ $('group').replaceChildren(...Array.from(keys,k=>new Option(labels[k],k)));draw();
+}
+$('set').onchange=change;$('group').onchange=draw;change();
+$('field').innerHTML=data.real.map(r=>row([r.dataset==='confirm'?'开发组':'独立组',title[r.method],r.tp+' / '+(+r.tp + +r.fn),r.fp,r.false_queries+' / '+r.absent])).join('');
+</script></html>

@@ -1,0 +1,11 @@
+dataset,split,model,classic_s,repo,revision,dim,device,batch_size,images,load_s,extract_s,images_s,max_sampled_driver_mib
+digits,dev,dinov2,0.17,timm/vit_small_patch14_dinov2.lvd142m,4610ca143709d58a633b6397a74412c2c3842454,384,mps,16,520,0.246,3.374,154.11,1202.7
+digits,dev,clip,0.17,timm/vit_base_patch32_clip_224.openai,a6f597a30f7b82c51704746581f9a4e41421e878,512,mps,16,520,0.729,2.246,231.48,436.7
+digits,eval,dinov2,0.174,timm/vit_small_patch14_dinov2.lvd142m,4610ca143709d58a633b6397a74412c2c3842454,384,mps,16,520,0.228,3.101,167.71,1212.7
+digits,eval,clip,0.174,timm/vit_base_patch32_clip_224.openai,a6f597a30f7b82c51704746581f9a4e41421e878,512,mps,16,520,0.749,2.236,232.54,436.7
+cifar10,dev,dinov2,0.141,timm/vit_small_patch14_dinov2.lvd142m,4610ca143709d58a633b6397a74412c2c3842454,384,mps,16,520,0.231,2.899,179.38,1212.7
+cifar10,dev,clip,0.141,timm/vit_base_patch32_clip_224.openai,a6f597a30f7b82c51704746581f9a4e41421e878,512,mps,16,520,0.749,2.2,236.35,436.7
+cifar10,eval,dinov2,0.13,timm/vit_small_patch14_dinov2.lvd142m,4610ca143709d58a633b6397a74412c2c3842454,384,mps,16,520,0.23,2.971,175.02,1212.7
+cifar10,eval,clip,0.13,timm/vit_base_patch32_clip_224.openai,a6f597a30f7b82c51704746581f9a4e41421e878,512,mps,16,520,0.804,2.26,230.12,436.7
+cifar10,validation,dinov2,0.158,timm/vit_small_patch14_dinov2.lvd142m,4610ca143709d58a633b6397a74412c2c3842454,384,mps,16,520,0.234,2.983,174.3,1212.7
+cifar10,validation,clip,0.158,timm/vit_base_patch32_clip_224.openai,a6f597a30f7b82c51704746581f9a4e41421e878,512,mps,16,520,0.831,2.206,235.68,436.7

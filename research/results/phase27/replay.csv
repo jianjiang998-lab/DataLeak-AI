@@ -1,0 +1,4 @@
+dataset,new_pairs,old_correct,new_correct,won,lost,old_fp,new_fp,old_misplaced,new_misplaced
+coco,639,23,26,6,3,0,0,1,1
+stress,961,28,31,6,3,0,0,0,0
+scenes,333,8,7,0,1,0,0,0,0

@@ -1,0 +1,9 @@
+dataset,g,q,left,right,distinctive,inliers,coverage
+development,99,1039,textures_5631,textures_5543,39,5,0.0
+development,682,1267,textures_3776,textures_3725,1339,1339,0.88525
+development,711,1222,textures_2948,textures_2914,865,752,0.91184
+test,205,2106,textures_4746,textures_4792,20,6,0.02863
+test,652,1829,flowers_4584,textures_737,5,0,0
+test,1030,1822,textures_4260,textures_4749,12,4,0.0
+test,1132,1872,textures_2993,textures_2882,1223,1221,0.72189
+test,1450,1990,textures_2967,textures_2886,344,344,0.35613

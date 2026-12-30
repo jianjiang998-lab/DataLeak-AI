@@ -1,0 +1,72 @@
+{
+  "train": 3328,
+  "positive": 903,
+  "validation": 904,
+  "sweep": [
+    {
+      "threshold": -2,
+      "tp": 230,
+      "fp": 16
+    },
+    {
+      "threshold": -1,
+      "tp": 227,
+      "fp": 10
+    },
+    {
+      "threshold": 0,
+      "tp": 215,
+      "fp": 5
+    },
+    {
+      "threshold": 0.5,
+      "tp": 213,
+      "fp": 4
+    },
+    {
+      "threshold": 1,
+      "tp": 210,
+      "fp": 4
+    },
+    {
+      "threshold": 1.5,
+      "tp": 209,
+      "fp": 5
+    },
+    {
+      "threshold": 2,
+      "tp": 202,
+      "fp": 4
+    },
+    {
+      "threshold": 2.5,
+      "tp": 192,
+      "fp": 4
+    },
+    {
+      "threshold": 3,
+      "tp": 184,
+      "fp": 4
+    },
+    {
+      "threshold": 3.5,
+      "tp": 179,
+      "fp": 4
+    },
+    {
+      "threshold": 4,
+      "tp": 171,
+      "fp": 3
+    },
+    {
+      "threshold": 5,
+      "tp": 148,
+      "fp": 2
+    },
+    {
+      "threshold": 6,
+      "tp": 114,
+      "fp": 1
+    }
+  ]
+}

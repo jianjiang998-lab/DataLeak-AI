@@ -1,0 +1,25 @@
+{
+  "candidates": 16223,
+  "source": {
+    "delta_recall": [
+      0.088889,
+      0.194444
+    ],
+    "delta_false_pairs": [
+      0.0,
+      0.0
+    ],
+    "wins": 25,
+    "losses": 0,
+    "p": 5.960464477539063e-08
+  },
+  "localized": {
+    "delta_recall": [
+      0.08875,
+      0.183333
+    ],
+    "wins": 24,
+    "losses": 0,
+    "p": 1.1920928955078125e-07
+  }
+}

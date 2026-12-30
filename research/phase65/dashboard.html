@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataLeak AI · 候选核验实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#162d31;font:15px/1.65 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}main{width:min(1090px,93%);margin:auto;padding:32px 0 56px}header,.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header{border-bottom:1px solid #c8d5d0;padding:0 0 17px;font-weight:650}small,p{color:#506266}a{color:#13665b;text-underline-offset:4px}h1{font-size:clamp(30px,4vw,50px);line-height:1.2;letter-spacing:-.04em;margin:32px 0 12px}p{margin:7px 0 16px}section{margin:14px 0;background:white;border-radius:16px;padding:24px;border:1px solid #dae3df}h2{font-size:20px;margin:0}select{background:#f6f8f6;border:1px solid #cad7d0;border-radius:8px;padding:8px 12px;font:inherit;color:inherit}b{font-size:30px;letter-spacing:-.03em;display:block}#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}#cards div{background:#123c3b;color:white;padding:19px;border-radius:14px}#cards small{color:#b6dfcf}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;border-bottom:1px solid #dfe8e6;padding:12px 6px}th{color:#516667;font-weight:500}th:first-child,td:first-child{text-align:left}tr:last-child td{border:none}tr.active{color:#09705c;font-weight:700}aside{background:#ecf7f2;padding:12px 16px;border-radius:10px;margin-top:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.track{background:#edf0ef;height:15px;border-radius:5px;overflow:hidden;margin:6px 0 18px}.bar{height:100%;background:#147966}.muted{background:#9299a4}.grid section{margin:0;min-width:0}.wrap{overflow-x:auto}.caption{font-size:13px;margin:12px 0 0}footer{margin:18px 4px;color:#566766}.iou{display:flex;gap:3px;align-items:end;height:68px;background:linear-gradient(white,#f4f6f4);border-bottom:1px solid #c9d6cd}.iou span{flex:1;background:#30937d;border-radius:3px 3px 0 0}
+@media(max-width:750px){.grid{grid-template-columns:1fr}#cards{gap:6px}#cards div{padding:10px}section{padding:15px}b{font-size:clamp(16px,4.6vw,28px)}small,th,td{font-size:12px}td,th{padding:9px 3px}#cards small{font-size:11px}header{font-size:13px}}
+</style>
+<main><header><div>DataLeak AI　 /　研究记录　06.5</div><a href="retrieval.html">上一阶段结果 ↗</a></header>
+<h1>减少几何核验，能保留多少命中？</h1>
+<p>固定一万张图库，加入 600 张新的裁剪图和 80 张无匹配查询。两种候选策略使用相同的几何验证规则。</p>
+<div id="cards"></div>
+<section><div class="row"><h2>01　从候选到命中</h2><select id="subset" aria-label="查询子集"></select></div>
+<div class="wrap"><table><thead><tr><th>方法</th><th>核验对数</th><th>候选找回</th><th>验证找回</th><th>误报</th></tr></thead><tbody id="pipeline"></tbody></table></div>
+<aside id="note"></aside><p class="caption" id="ci"></p></section>
+<div class="grid"><section><div class="row"><h2>02　每次核验几对</h2><select id="k" aria-label="排序截断"></select></div>
+<p>比较固定名次与根据第一名评分选择 2 或 12 对的策略。条长表示候选召回率。</p><div id="bars"></div><p id="budget" class="caption"></p></section>
+<section><div class="row"><h2>03　完整扫描</h2><select id="panel" aria-label="真实样本"><option value="screens">新网页截图</option><option value="field">历史混合真实组</option><option value="holdout">历史转传复验</option></select></div>
+<table><thead><tr><th>版本</th><th>命中</th><th>误报</th><th>漏检</th><th>F1</th></tr></thead><tbody id="scores"></tbody></table><p id="explain" class="caption"></p></section></div>
+<section><h2>04　截图定位精度</h2><p id="overlap"></p><div class="iou" id="boxes"></div><p class="caption">每根柱子代表一张命中截图，纵轴为 0–100%。网页位置仅在出结果后计算交并比。截图来自两个账号，使用同一桌面布局。</p></section>
+<footer id="full"></footer><footer><a href="../research/PHASE65.md">方法与复现</a>　　 <a href="../research/results/phase65/queries.csv">下载逐条数据</a>　　 <a href="../research/results/phase65/pairs.csv">复查真实组配对</a></footer>
+</main>
+<script type="application/json" id="data">__DATA__</script><script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent),pct=x=>(x*100).toFixed(1)+'%',num=x=>Number(x).toLocaleString('en-US');
+const [old,cur]=d.probe;
+$('cards').innerHTML=[['几何核验减少',pct(1-cur.checks/old.checks)],['验证找回',cur.tp+' / '+cur.positive],['误报对数',old.fp+' → '+cur.fp]].map(([s,n])=>'<div><small>'+s+'</small><b>'+n+'</b></div>').join('');
+const groups={all:'全部查询','0.8-2':'保留 0.8%–2%','2-5':'保留 2%–5%','5-10':'保留 5%–10%',absent:'无匹配查询',affine:'仿射',perspective:'透视',combined:'复合变换',recompressed:'多次压缩',flowers:'花卉',textures:'纹理'};
+for(const [key,label] of Object.entries(groups))$('subset').add(new Option(label,key));
+function table(rows,id,fields){$(id).innerHTML=rows.map((r,i)=>'<tr class="'+(i?'active':'')+'"><td>'+(i?'v0.6.5':'v0.6.0')+'</td>'+fields(r).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}
+function pipeline(){
+ const rows=d.probe.filter(r=>r.scope===$('subset').value),[a,b]=rows;
+ table(rows,'pipeline',r=>[num(r.checks),r.positive==='0'?'—':r.found+' / '+r.positive,r.positive==='0'?'—':r.tp+' / '+r.positive,r.fp]);
+ $('note').textContent='本组 '+a.queries+' 张查询，几何核验减少 '+pct(1-b.checks/a.checks)+'。'+(+a.positive?'新版有 '+(b.positive-b.found)+' 张未进入候选，另有 '+(b.found-b.tp)+' 张进入候选后未通过验证。':'本组只统计误报。');
+}
+$('ci').textContent='全组配对重采样 5,000 次，验证召回率差值的 95% 区间为 '+d.intervals.verified.map(pct).join(' 至 ')+'。本轮没有足够证据说明召回率提高。';
+const choices=d.budgets.filter(r=>r.group==='new');for(const r of choices.slice(0,-1))$('k').add(new Option('前 '+r.budget+' 名',r.budget));$('k').value='8';
+function bars(){const a=choices.find(x=>x.budget===$('k').value),b=choices.at(-1);$('bars').innerHTML=[a,b].map((r,i)=>'<div class="row"><span>'+(i?'动态分配':'固定 '+r.budget+' 名')+' · '+num(r.checks)+' 对</span><strong>'+r.found+' / '+r.positive+'</strong></div><div class="track"><div class="bar '+(i?'':'muted')+'" style="width:'+pct(r.found/r.positive)+'"></div></div>').join('');$('budget').textContent='固定名次与动态分配均用新排序器。这里统计进入候选的来源数，尚未做几何验证。'}
+function scores(){const sel=$('panel').value;table(d.scores.filter(r=>r.scope===sel),'scores',r=>[r.tp,r.fp,r.fn,pct(r.f1)]);$('explain').textContent=({screens:'24 张截图有原图，8 张截图无原图，另有 112 张无关照片。零误报仅限这组测试。',field:'包含截图、翻拍和转传。此组参与过开发。',holdout:'48 张有原图的转传图，120 张无匹配查询。此组在上一阶段已评测。'})[sel]}
+$('subset').onchange=pipeline;$('k').onchange=bars;$('panel').onchange=scores;pipeline();bars();scores();
+const area=d.boxes.map(r=>+r.iou);$('overlap').textContent='定位框与浏览器记录的照片区域平均重叠 '+pct(area.reduce((x,y)=>x+y,0)/area.length)+'，最低 '+pct(Math.min(...area))+'。';
+$('boxes').innerHTML=d.boxes.map(r=>'<span title="'+r.account+' · '+pct(r.iou)+'" style="height:'+pct(r.iou)+'"></span>').join('');
+$('full').textContent='另行实扫 10,680 张图片，新版检出 '+d.full[0].tp+' 对、误报 '+d.full[0].fp+' 对。第 01 节仅对比候选和几何验证环节。';
+</script></html>

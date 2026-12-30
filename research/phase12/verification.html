@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataLeak AI · 局部核验</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f4;color:#1f363a;font:16px/1.65 system-ui,sans-serif;max-width:930px;margin:auto;padding:28px 4vw 48px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{font:600 14px monospace}a{color:#006654}h1{font-size:clamp(28px,4.6vw,48px);line-height:1.25;letter-spacing:-.04em;margin:46px 0 16px}p{color:#486469}article{margin:22px 0;padding:24px;background:white;border-radius:14px;border:1px solid #dce8e6}h2{font-size:20px;margin:0}select{font:inherit;background:#f8fcfb;border:1px solid #a4cbbb;border-radius:6px;padding:8px;color:#16584e}table{width:100%;border-collapse:collapse;margin:16px 0;font-variant-numeric:tabular-nums}td,th{padding:11px 4px;text-align:right;border-bottom:1px solid #dfe8e7}th{font-size:14px;color:#486469}td:first-child,th:first-child{text-align:left}b{color:#006654}td:first-child{background:linear-gradient(90deg,#a0dbca var(--width),transparent 0) bottom left/100% 4px no-repeat}article p:last-child{margin-bottom:0}
+@media(max-width:600px){body{padding:16px 10px;font-size:14px}article{padding:14px 10px}select{width:100%}td,th{font-size:12px;padding:10px 2px}table{white-space:normal}}
+</style>
+<header><a href="index.html">← 实验总览</a><span>DataLeak AI / 12</span></header>
+<h1>原图入围后，怎样核验局部匹配？</h1>
+<p>同一批图库和查询，比较两版扫描器的最终结果，以及不同输入特征对局部核验的影响。每个来源只保留一个真值，建议额外复核的输出也计入误报。</p>
+<article>
+<nav><select id="test" aria-label="数据集"><option value="crop">第 12 阶段 · 3,000 张图库</option><option value="earlier">第 11.5 阶段 · 2,000 张图库</option></select><select id="scope" aria-label="裁剪条件"></select></nav>
+<p id="lead"></p>
+<table><thead><tr><th>核验方法</th><th>找回</th><th>漏检</th><th>误报</th><th>召回率</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="note"></p>
+</article>
+<article><h2>截图复核 · 1,000 张图库</h2>
+<table><thead><tr><th>数据集</th><th>正例</th><th>找回变化</th><th>误报变化</th></tr></thead><tbody id="screens"></tbody></table>
+<p>对比 v0.11.0 和 v0.11.5。开发组参与了规则设计。独立组使用同一网站的不同帖子，不能据此推断其他网站的表现。</p></article>
+<nav><a href="joint.html">第 11 阶段候选召回</a><a href="../research/PHASE115.md">截图验证说明</a><a href="../research/PHASE12.md">第 12 阶段实验方法</a></nav>
+<script>
+const D=__DATA__,e=id=>document.getElementById(id),names={joint:'联合排序',precise:'v0.11.5',consensus:'v0.12.0',evidence_only:'基础光度',rank_only:'光度 + 排名',gradient_only:'光度 + 分块',all:'全部查询',combined:'复合变换',shifted:'额外变色与拉伸'};
+function list(){return D[e('test').value].filter(r=>!['new','development'].includes(r.dataset))}
+function draw(){
+ const rows=list().filter(r=>r.scope===e('scope').value),a=rows[0],b=rows.at(-1);
+ e('lead').innerHTML='查询 '+a.queries+' 张，应找回 '+(+a.tp + +a.fn)+' 张，库外 '+a.absent+' 张。两版扫描器的正确匹配从 <b>'+a.tp+' 变为 '+b.tp+'</b>，误报从 '+a.fp+' 变为 '+b.fp+'。';
+ e('rows').innerHTML=rows.map(r=>'<tr><td style="--width:'+(100*r.recall)+'%">'+names[r.method]+'</td><td>'+r.tp+'</td><td>'+r.fn+'</td><td>'+r.fp+'</td><td>'+(100*r.recall).toFixed(1)+'%</td></tr>').join('');
+ e('note').textContent=e('test').value==='crop'?'中间三行是固定对齐记录上的消融实验。完整模型同时使用光度、排名和分块特征。两端是独立运行的扫描器。':'这组新裁剪用于验证第 11.5 阶段，后续用于训练第 12 阶段的评分器。请在同一数据集内比较方法。';
+}
+function update(){
+ e('scope').replaceChildren();
+ for(const s of new Set(list().map(r=>r.scope)))e('scope').add(new Option(names[s]||('剩余 '+s+'%'),s));
+ draw();
+}
+e('screens').innerHTML=[['development','开发组'],['new','独立组']].map(([k,t])=>{
+ const [a,b]=D.earlier.filter(r=>r.dataset===k&&r.scope==='all');
+ return '<tr><td>'+t+'</td><td>'+(+a.tp + +a.fn)+'</td><td>'+a.tp+' → '+b.tp+'</td><td>'+a.fp+' → '+b.fp+'</td></tr>'
+}).join('');
+e('test').onchange=update;e('scope').onchange=draw;update();
+</script></html>

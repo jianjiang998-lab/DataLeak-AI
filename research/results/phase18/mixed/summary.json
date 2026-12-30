@@ -1,0 +1,13 @@
+{
+  "delta_recall": [
+    0.024306,
+    0.076389
+  ],
+  "delta_false_pairs": [
+    0.0,
+    0.0
+  ],
+  "gained": 14,
+  "extra_fp": 0,
+  "exact_p": 0.0001220703125
+}

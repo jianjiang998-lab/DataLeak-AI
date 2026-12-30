@@ -1,0 +1,31 @@
+{
+  "delta_recall": [
+    0.0,
+    0.023333
+  ],
+  "delta_false_pairs": [
+    0.0,
+    3.0
+  ],
+  "exact_p": 0.25,
+  "groups": [
+    {
+      "aligned": 133,
+      "gallery": 2000,
+      "queries": 600,
+      "candidates": 21247,
+      "registered": 8189,
+      "embedded": 0,
+      "uncertain": 38
+    },
+    {
+      "gallery": 2000,
+      "queries": 600,
+      "candidates": 21247,
+      "registered": 8189,
+      "aligned": 137,
+      "embedded": 0,
+      "uncertain": 42
+    }
+  ]
+}

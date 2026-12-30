@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>DataLeak AI · 极端裁剪与自适应融合</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152d41;background:#f3f6f8;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102336;color:#fff}main,header div{max-width:1190px;margin:auto;padding:24px 28px}header div,.line,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header div{padding-block:17px}header b{font-size:20px}header span{color:#6fe2c4}header small{letter-spacing:2px;color:#ccdae8}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.6px}h2{font-size:17px}p,small,footer{color:#596f82}small,footer{font-size:12px}
+nav{justify-content:flex-start;margin:16px 0 12px}button,select{border:1px solid #d1dde6;background:white;color:inherit;font:inherit;padding:7px 12px;border-radius:8px;cursor:pointer}button.active,button:hover{background:#086a60;border-color:#086a60;color:white}button:focus-visible,select:focus-visible{outline:3px solid #da8f38}
+#stats,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.grid{grid-template-columns:1fr 1.1fr}section,.card{background:white;border:1px solid #dce3eb;padding:19px 21px;min-width:0;border-radius:14px}.card b{display:block;font-size:30px;line-height:1.4;letter-spacing:-1px}.card:first-child b{color:#08786b}
+#summary{color:#12564e;background:#ddf2ee;border-left:3px solid #138675;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:14px}.barrow{display:grid;grid-template-columns:117px 1fr 77px;align-items:center;gap:11px;margin:16px 0;font-size:13px}.barrow strong{text-align:right;font-weight:500}.track{background:#edf1f5;border-radius:4px;overflow:hidden;height:7px}.track+.track{margin-top:3px}.track i{display:block;height:100%;background:#098777}.track+.track i{background:#88a4cd}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:#098777}.blue{background:#88a4cd}
+.scroll{overflow:auto;margin:12px -4px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px}td,th{padding:10px 7px;border-bottom:1px solid #ebeff3}th{font-weight:500;color:#617589}td:first-child,th:first-child{text-align:left}.current{background:#e4f5f0;color:#096456;font-weight:650}.old{color:#375d92;background:#f1f5fa}.note{font-size:13px;line-height:1.75;margin-top:10px}
+#review{margin-bottom:15px}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}.photos img{width:100%;height:285px;object-fit:contain;background:#112134;border-radius:8px}.photos div{min-width:0}.photos small{display:block;overflow-wrap:anywhere}footer{padding:8px 4px}a{color:#086a60}#caseTitle{font-weight:600;margin:8px 0}
+@media(max-width:980px){.grid{grid-template-columns:1fr}section{padding:15px}}@media(max-width:710px){main,header div{padding:14px}#stats{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.card b{font-size:23px}h1{font-size:23px}button,select{font-size:13px;padding:7px 9px}.barrow{grid-template-columns:100px 1fr 60px;gap:6px;font-size:12px}.photos img{height:164px}header small{letter-spacing:0}.grid{gap:12px}}
+</style>
+<header><div><b>DataLeak <span>AI</span></b><small>RESEARCH　/　04.5</small></div></header>
+<main><h1>原图只剩 2%–5%，还能找回来吗？</h1>
+<p>独立测试 · 1,500 张图库照片 × 2,100 张查询图，含 1,200 对同源副本和 900 张无对应原图的查询</p>
+<nav id="buttons"></nav><div id="stats"></div><div id="summary"></div>
+<div class="grid"><section><h2>不同裁剪方式的召回率</h2><small><i class="dot"></i> 当前方案　<i class="dot blue"></i> v0.4　每组 200 对</small>
+<div id="bars"></div><p class="note">保留比例按面积计算。调色压缩和镜像组保留 5%–10%，旋转压缩组保留 10%–20%。前三组是未叠加其他特效的 JPEG 裁剪。</p></section>
+<section><h2>在同一图库中比较</h2><div class="scroll"><table><thead><tr><th>方案</th><th>找回</th><th>误报</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note">按需调用先用 SIFT 筛选，再让 LightGlue 核对疑难配对，最少内点由开发集选定。固定分块规则直接加到 v0.4 上。最后三行使用独立训练的评分网络。</p></section></div>
+<div class="grid"><section><h2>评分网络训练曲线</h2><small>二元交叉熵　·　40 轮　·　<i class="dot"></i> 训练集　<i class="dot blue"></i> 调参集</small><div id="loss"></div><p id="lossnote" class="note"></p></section>
+<section><h2>提升来自哪里？</h2><p class="note">v0.4 的候选包含 877 对真副本。六尺度窗口单独找到 925 对，两者合起来覆盖 1,131 对。完整网络还漏掉 130 对，其中 69 对未入候选，61 对未通过评分。</p>
+<p class="note">轻量版与完整版的 F1 很接近。完整版减轻量版的 95% 配对重采样区间为 −0.81 至 +0.35 个百分点。完整版多找回 15 对，也多产生 23 对误报。</p>
+<p class="note">LightGlue 从全量 8,030 个候选方向减少至 4,389 个。此处统计需要核对的方向数，不能直接换算成加速比例。</p></section></div>
+<footer>数据来自 COCO 实拍照片，所有测试变换由程序合成。开发阶段沿用上一阶段的共享检索库，监督训练与调参按来源分离。独立测试使用另一批去重的照片。</footer></main>
+<script type="application/json" id="data">__JSON__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent),pct=v=>(100*v).toFixed(2)+'%';
+const names={v4:'v0.4 对照',lg8:'LightGlue',v4_lg:'旧版 + LightGlue',gated:'旧版 + 按需调用',fixed:'旧版 + 固定分块规则',no_tiles:'网络 · 不含分块',lite:'自适应轻量版',full:'自适应 LightGlue'};
+const labels=['保留 2%–5%','保留 5%–10%','保留 10%–20%','裁剪 + 调色压缩','裁剪 + 镜像','裁剪 + 旋转压缩'];
+const edits=k=>d.edits.filter(x=>x.method===k);
+function show(k){
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.value===k));
+ const r=d.scores.find(x=>x.method===k),e=edits(k);
+ $('stats').innerHTML=[['找回副本',r.tp+' / 1200'],['误报',r.fp+' 对'],['精确率',pct(r.precision)],['召回率',pct(r.recall)]].map(x=>'<div class="card"><p>'+x[0]+'</p><b>'+x[1]+'</b></div>').join('');
+ $('summary').textContent=names[k]+' 在保留 2%–5% 面积时找回 '+e[0].tp+'/200 对。全部六组共漏检 '+r.fn+' 对，900 张无对应原图的查询中有 '+r.negative_queries+' 张被标记。';
+ $('bars').innerHTML=e.map((a,i)=>'<div class="barrow"><span>'+labels[i]+'</span><div>'+[a,edits('v4')[i]].map(x=>'<div class="track"><i style="width:'+pct(x.recall)+'"></i></div>').join('')+'</div><strong>'+a.tp+' / 200</strong></div>').join('');
+ $('rows').innerHTML=d.scores.map(s=>'<tr class="'+(s.method===k?'current':s.method==='v4'?'old':'')+'"><td>'+names[s.method]+'</td><td>'+s.tp+'</td><td>'+s.fp+'</td><td>'+pct(s.precision)+'</td><td>'+pct(s.recall)+'</td><td>'+pct(s.f1)+'</td></tr>').join('');
+ const m=['full','lite','no_tiles'].includes(k)?k:'full',hist=d.loss.filter(x=>x.model===m);
+ const max=Math.ceil(10*Math.max(...hist.flatMap(x=>[+x.dev_loss,+x.train_loss])))/10;
+ $('loss').innerHTML='<svg viewBox="0 0 450 180" style="width:100%" role="img" aria-label="训练和调参损失"><path stroke="#d5dfe8" fill="none" d="M40 15V150H433"/><g fill="#668197" font-size="12"><text x="8" y="23">'+max+'</text><text x="18" y="151">0</text><text x="40" y="170">1</text><text x="228" y="170">20</text><text x="414" y="170">40</text></g>'+['train_loss','dev_loss'].map((f,i)=>'<polyline fill="none" stroke="'+(i?'#88a4cd':'#098777')+'" stroke-width="2.5" points="'+hist.map((h,j)=>(40+10*j)+','+(150-135*h[f]/max)).join(' ')+'"/>').join('')+'</svg>';
+ $('lossnote').textContent=names[m]+' 的末轮训练损失为 '+Number(hist.at(-1).train_loss).toFixed(4)+'，调参损失为 '+Number(hist.at(-1).dev_loss).toFixed(4)+'。';
+}
+for(const k of ['lite','full','v4','fixed','no_tiles','gated','v4_lg','lg8']){let b=document.createElement('button');b.value=k;b.textContent=names[k];b.onclick=()=>show(k);$('buttons').append(b)}show('lite');
+</script></html>

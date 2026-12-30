@@ -1,0 +1,12 @@
+{
+  "seed": 4517,
+  "fit_sources": 3320,
+  "dev_sources": 1789,
+  "dev_positives": 715,
+  "fit_pairs": 12590,
+  "fit_true": 1281,
+  "dev_pairs": 4077,
+  "dev_true": 685,
+  "min_inliers": 10,
+  "training_s": 1.937
+}

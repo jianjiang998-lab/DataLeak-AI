@@ -1,0 +1,13 @@
+panel,positions,extra_candidates,entered,correct,wrong,missed_before,missed_after,gain_vs_previous,lost_vs_previous
+mixed,0,0,246,189,3,42,57,0,0
+mixed,1,134,253,198,3,35,55,9,0
+mixed,2,297,253,198,3,35,55,0,0
+mixed,4,644,255,198,3,33,57,0,0
+mixed,8,1506,260,202,3,28,58,4,0
+mixed,12,2419,263,203,3,25,60,1,0
+extreme,0,0,131,83,0,49,48,0,0
+extreme,1,98,138,84,0,42,54,1,0
+extreme,2,204,139,86,0,41,53,2,0
+extreme,4,464,141,87,0,39,54,1,0
+extreme,8,1047,143,87,0,37,56,0,0
+extreme,12,1719,145,87,0,35,58,0,0

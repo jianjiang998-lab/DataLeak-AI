@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极端裁剪检索 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#173739;font:16px/1.68 system-ui,sans-serif}main{max-width:1040px;padding:28px clamp(16px,4vw,48px) 54px;margin:auto}a{color:#016a66;text-underline-offset:4px}header,.line,.plot,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-size:14px}h1{font-size:clamp(32px,6vw,56px);line-height:1.15;margin:42px 0 14px;letter-spacing:-.04em}h2{font-size:21px;margin:0}section{background:white;margin:22px 0;border-radius:18px;padding:clamp(16px,4vw,32px);border:1px solid #dbe3da}select{font:inherit;border:1px solid #a2beb1;border-radius:9px;background:white;padding:7px;color:inherit}p,small{color:#496065}strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}.plot{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin:18px 0}article{min-width:0}.bar{background:#eef1ed;border-radius:6px;margin:6px 0;height:14px;overflow:hidden}.bar i{display:block;height:100%;background:#48637d}.bar.new i{background:#087964}.legend{justify-content:start;font-size:14px;margin-top:18px}b:before{content:'';display:inline-block;width:10px;height:10px;margin-right:6px;background:#48637d;border-radius:2px}b+b:before{background:#087964}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;border-bottom:1px solid #e0e6df;padding:10px 4px}td:first-child,th:first-child{text-align:left}th{font-size:13px}p:last-child{margin-bottom:0}.scroll{overflow:auto}#delta{background:#eaf5ef;color:#0c6152;border-radius:10px;padding:14px}footer{font-size:14px}@media(max-width:670px){.plot{grid-template-columns:1fr;gap:15px}table{font-size:14px}section{margin:16px 0}th,td{padding:8px 3px}}
+</style>
+<main>
+<header><a href="index.html">← 实验总览</a><span>DataLeak AI　/　v0.8.5</span></header>
+<h1>只剩一小块，还能找到原图吗？</h1>
+<p>10,000 张图库，480 张有来源的裁剪和 144 张无来源的干扰图。每个来源只生成一次查询。切换裁剪范围，对照同一批图上的检索和核验结果。</p>
+<section>
+<div class="line"><h2>保留的原图面积</h2><select id="band" aria-label="裁剪面积"><option value="all">全部范围</option><option value="0.25-0.75">0.25% – 0.75%</option><option value="0.8-2">0.8% – 2%</option><option value="2-5">2% – 5%</option></select></div>
+<div class="legend"><b>v0.8 全部报告</b><b>v0.8.5 全部报告</b></div>
+<div id="plot" class="plot"></div>
+<div class="scroll"><table><thead><tr><th>模式</th><th>候选对</th><th>找回</th><th>误报</th><th>精确率</th></tr></thead><tbody id="metrics"></tbody></table></div>
+<p id="delta" aria-live="polite"></p><small>两版都计入额外核对列表。候选对是不同检索通道的并集，进入候选后仍可能被过滤。各范围按生成时的目标面积分组，像素取整会让实际比例略有偏差。</small>
+</section>
+<section><h2>哪种变换仍然难找？</h2><p>每种有 120 张正例。复合变换同时改变角度、透视、颜色与压缩质量。</p>
+<table><thead><tr><th>变换</th><th>v0.8 找回</th><th>v0.8.5 找回</th><th>新版误报</th></tr></thead><tbody id="kinds"></tbody></table>
+</section>
+<section><h2>真实样本单独验证</h2><p>每组在独立的千张图库中测试。表中数字依次是正确匹配和误报对数，缺少来源的查询也计入误报。</p>
+<table><thead><tr><th>来源</th><th>查询</th><th>有来源</th><th>v0.8</th><th>v0.8.5</th></tr></thead><tbody id="real"></tbody></table>
+<p>开发组用于调整相似场景的判定。截图来自四个公开账号，复验组使用更多屏幕翻拍和转传样本。样本量有限，不能据此保证新图库零误报。</p></section>
+<footer><a href="../research/PHASE85.md">训练、消融实验与限制</a>　·　<a href="../research/results/phase85/pairs.csv">逐对结果 CSV</a>　·　<a href="../research/results/phase85/real.csv">真实场景 CSV</a></footer>
+</main>
+<script>
+const D=__DATA__, $=id=>document.getElementById(id), methods=['priority','micro'], pct=x=>(100*x).toFixed(1)+'%', row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function read(scope){return methods.map(method=>D.verified.find(r=>r.scope===scope&&r.method===method))}
+function draw(){
+ const s=$('band').value,v=read(s),c=methods.map(method=>D.retrieval.find(r=>r.band===s&&r.method===method));
+ $('plot').innerHTML=[c,v].map(([a,b],i)=>'<article><div>'+['进入候选的比例','通过核验的比例'][i]+'</div><strong>'+pct(a.recall)+' → '+pct(b.recall)+'</strong><div class="bar"><i style="width:'+pct(a.recall)+'"></i></div><div class="bar new"><i style="width:'+pct(b.recall)+'"></i></div><small>'+ (a.found||a.tp)+' → '+(b.found||b.tp)+' / '+c[0].total+' 张</small></article>').join('');
+ $('metrics').innerHTML=v.map((r,i)=>row([['v0.8','v0.8.5'][i],c[i].candidates,r.tp,r.fp,pct(r.precision)])).join('');
+ $('delta').textContent='多找回 '+(v[1].tp-v[0].tp)+' 张，误报减少 '+(v[0].fp-v[1].fp)+' 对。'+v[0].absent+' 张无来源图片中，触发误报的从 '+v[0].false_queries+' 张变为 '+v[1].false_queries+' 张。';
+}
+$('band').onchange=draw;draw();
+$('kinds').innerHTML=Object.entries({affine:'仿射',perspective:'透视',recompressed:'多次压缩',combined:'复合变换'}).map(([k,t])=>{let [a,b]=read(k);return row([t,a.tp,b.tp,b.fp])}).join('');
+$('real').innerHTML=Object.entries({real:'转传与翻拍 · 开发',screens:'网页截图',confirm:'转传与翻拍 · 复验'}).map(([k,t])=>{const a=D.real.filter(r=>r.dataset===k&&r.scope==='all');return row([t,a[0].queries,a[0].queries-a[0].absent,...a.map(r=>r.tp+' / '+r.fp)])}).join('');
+</script></html>

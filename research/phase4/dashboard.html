@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>DataLeak AI · 照片变换实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152d41;background:#f3f6f8;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102336;color:#fff}main,header div{max-width:1190px;margin:auto;padding:24px 28px}header div,.line,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}header div{padding-block:17px}header b{font-size:20px}header span{color:#6fe2c4}header small{letter-spacing:2px;color:#ccdae8}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-.6px}h2{font-size:17px}p,small,footer{color:#596f82}small,footer{font-size:12px}
+nav{justify-content:flex-start;margin:16px 0 12px}button,select{border:1px solid #d1dde6;background:white;color:inherit;font:inherit;padding:7px 12px;border-radius:8px;cursor:pointer}button.active,button:hover{background:#086a60;border-color:#086a60;color:white}button:focus-visible,select:focus-visible{outline:3px solid #da8f38}
+#stats,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.grid{grid-template-columns:1fr 1.1fr}section,.card{background:white;border:1px solid #dce3eb;padding:19px 21px;min-width:0;border-radius:14px}.card b{display:block;font-size:30px;line-height:1.4;letter-spacing:-1px}.card:first-child b{color:#08786b}
+#summary{color:#12564e;background:#ddf2ee;border-left:3px solid #138675;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:14px}.barrow{display:grid;grid-template-columns:117px 1fr 77px;align-items:center;gap:11px;margin:16px 0;font-size:13px}.barrow strong{text-align:right;font-weight:500}.track{background:#edf1f5;border-radius:4px;overflow:hidden;height:7px}.track+.track{margin-top:3px}.track i{display:block;height:100%;background:#098777}.track+.track i{background:#88a4cd}.dot{display:inline-block;width:9px;height:9px;border-radius:3px;background:#098777}.blue{background:#88a4cd}
+.scroll{overflow:auto;margin:12px -4px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px}td,th{padding:10px 7px;border-bottom:1px solid #ebeff3}th{font-weight:500;color:#617589}td:first-child,th:first-child{text-align:left}.current{background:#e4f5f0;color:#096456;font-weight:650}.old{color:#375d92;background:#f1f5fa}.note{font-size:13px;line-height:1.75;margin-top:10px}
+#review{margin-bottom:15px}.photos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}.photos img{width:100%;height:285px;object-fit:contain;background:#112134;border-radius:8px}.photos div{min-width:0}.photos small{display:block;overflow-wrap:anywhere}footer{padding:8px 4px}a{color:#086a60}#caseTitle{font-weight:600;margin:8px 0}
+@media(max-width:980px){.grid{grid-template-columns:1fr}section{padding:15px}}@media(max-width:710px){main,header div{padding:14px}#stats{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.card b{font-size:23px}h1{font-size:23px}button,select{font-size:13px;padding:7px 9px}.barrow{grid-template-columns:100px 1fr 60px;gap:6px;font-size:12px}.photos img{height:164px}header small{letter-spacing:0}.grid{gap:12px}}
+</style>
+<header><div><b>DataLeak <span>AI</span></b><small>RESEARCH　/　04</small></div></header>
+<main>
+<h1>照片经过多重编辑，还能追溯到原图吗？</h1>
+<p id="scope"></p>
+<nav id="methods" aria-label="选择对比方法"></nav>
+<div id="stats"></div><div id="summary"></div>
+<div class="grid"><section>
+<h2>各类变换的召回率</h2>
+<small><i class="dot"></i> <span id="legend"></span>　<i class="dot blue"></i> v0.3.5　右侧为找回数 / 总数</small>
+<div id="bars"></div><p class="note">极端裁剪按保留面积分组。中间四组先保留约 20%–50% 的面积，再叠加其他编辑。Copydays 使用外部提供的强变换图。</p>
+</section><section><h2>全图库配对结果</h2>
+<div class="scroll"><table><thead><tr><th>方案</th><th>找回</th><th>误报</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead><tbody id="table"></tbody></table></div>
+<p class="note" id="delta"></p><p class="note">两个匹配器都使用相同的 RootSIFT 关键点、候选和几何规则。联合方案保留 v0.3.5 的全部命中和误报。单独的 SIFT 和 LightGlue 行也使用 DINOv2 辅助检索。</p>
+</section></div>
+<section id="review" hidden><div class="line"><h2>看图核对</h2><small>左侧为图库照片，右侧为查询图</small></div>
+<div class="line" style="margin-top:12px"><div class="line"><select id="cat" aria-label="案例类型"></select><select id="edit" aria-label="编辑方式"></select></div><div class="line"><button id="prev">上一对</button><span id="number"></span><button id="next">下一对</button></div></div>
+<div class="photos"><div><img id="a" alt="图库原图"><small id="ca"></small></div><div><img id="b" alt="查询图"><small id="cb"></small></div></div>
+<div id="caseTitle"></div><p id="evidence"></p><small>包含新版全部漏检和误报。新增命中及 LightGlue 额外误报按每种编辑最多展示 5 对。按原图编号计分，天然近重复仍可能被计为误报。案例使用固定方案，与上方切换独立。</small></section>
+<div class="grid"><section><h2>v0.4 漏检发生在哪一步？</h2><div class="scroll"><table><thead><tr><th>变换</th><th>未入候选</th><th>核对失败</th><th>漏检</th></tr></thead><tbody id="miss"></tbody></table></div><p class="note">这里的候选指几何分支。旧版已找回的配对不计入漏检。原图若未入候选，单独调整几何阈值无法找回。</p></section>
+<section><div class="line"><h2>几何阈值对误报的影响</h2><label>最少内点 <select aria-label="最少内点" id="min"></select></label></div><p class="note">内点指符合同一几何变换的匹配点。主实验固定为 8。切换数值可查看同一测试集上的事后分析，结果不用于选择发布参数。</p><div class="scroll"><table><thead><tr><th>匹配器</th><th>找回</th><th>误报</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead><tbody id="sensitivity"></tbody></table></div>
+<h2>本机运行记录</h2><p id="timing" class="note"></p>
+<p class="note">各阶段存在并行运行，时间包含设备竞争，不能直接相加。匹配器用时不含共享的特征提取和检索。</p></section></div>
+<footer>测试使用 <a href="https://cocodataset.org/">COCO</a> 实拍图及程序生成的编辑，另含 <a href="https://lear.inrialpes.fr/~jegou/data.php.html#copydays">INRIA Copydays</a> 原图和强变换。结果来自固定图库，无法直接推算自然上传图片的误报率。区间按查询来源分组，进行 2,000 次配对重采样。</footer>
+</main>
+<script id="data" type="application/json">__JSON__</script>
+<script>
+const $=id=>document.getElementById(id),d=JSON.parse($('data').textContent),r=d.run,pct=v=>(100*v).toFixed(2)+'%',fmt=n=>Number(n).toLocaleString('en-US');
+const labels={control:'v0.3.5',sift:'SIFT',lightglue:'LightGlue',hybrid:'v0.4 · 旧版 + SIFT',lg_union:'旧版 + LightGlue'};
+const kinds={area05:'保留 5%–10%',area10:'保留 10%–20%',rotate:'旋转 + 压缩',perspective:'透视 + 调色',screen:'模拟截图 + 水印',flip:'镜像 + 模糊',strong:'Copydays',negative:'无对应原图',all:'合计'};
+const cats={added:'新版新增命中',miss:'新版漏检 · 未入候选',rejected:'新版漏检 · 核对失败',newfp:'新版新增误报',fp:'旧版保留误报',lgfp:'LightGlue 额外误报'};
+$('scope').textContent=fmt(r.files)+' 张图片　·　'+fmt(r.gallery)+' 张图库照片 × '+fmt(r.queries)+' 张查询图　·　'+fmt(r.positives)+' 对同源副本　·　'+fmt(r.queries_by_edit.negative)+' 张无对应原图的查询';
+function row(s,cl=''){return '<tr class="'+cl+'"><td>'+labels[s.method]+'</td><td>'+fmt(s.tp)+'</td><td>'+s.fp+'</td><td>'+pct(s.precision)+'</td><td>'+pct(s.recall)+'</td><td>'+pct(s.f1)+'</td></tr>'}
+const base=d.scores.find(s=>s.method==='control'),ref=d.edits.filter(x=>x.method==='control');
+function show(key){
+ document.querySelectorAll('#methods button').forEach(b=>{b.classList.toggle('active',b.value===key);b.setAttribute('aria-pressed',b.value===key)});
+ const s=d.scores.find(a=>a.method===key),ed=d.edits.filter(x=>x.method===key);
+ $('stats').innerHTML=[['找回副本',fmt(s.tp)+' / '+fmt(r.positives),'漏检 '+fmt(s.fn)+' 对'],['误报配对',s.fp+' 对',fmt(s.unrelated_flagged)+' 张无对应查询被标记'],['精确率',pct(s.precision),'v0.3.5　'+pct(base.precision)],['召回率',pct(s.recall),'v0.3.5　'+pct(base.recall)]].map(a=>'<div class="card"><p>'+a[0]+'</p><b>'+a[1]+'</b><small>'+a[2]+'</small></div>').join('');
+ $('summary').textContent=labels[key]+' 在极端裁剪中找回 '+(+ed[0].tp + +ed[1].tp)+'/600 对，在四类复合变换中找回 '+ed.slice(2,6).reduce((n,e)=>n+Number(e.tp),0)+'/1,200 对，在 Copydays 中找回 '+ed[6].tp+'/229 对。';
+ $('legend').textContent=labels[key];
+ $('bars').innerHTML=ed.map((a,i)=>'<div class="barrow" title="召回率 '+pct(a.recall)+' / 对照 '+pct(ref[i].recall)+'"><span>'+kinds[a.kind]+'</span><div><div class="track"><i style="width:'+pct(a.recall)+'"></i></div><div class="track"><i style="width:'+pct(ref[i].recall)+'"></i></div></div><strong>'+a.tp+' / '+a.positive+'</strong></div>').join('');
+ $('table').innerHTML=d.scores.map(a=>row(a,a.method===key?'current':a.method==='control'?'old':'')).join('');
+ const ci=d.intervals.find(c=>c.method===key && c.reference==='control');
+ $('delta').textContent=key==='control'?'使用封存的 v0.3.5 原始代码和参数。其余四行共享同一条几何检索流程。':'与 v0.3.5 相比，净多找回 '+fmt(s.tp-base.tp)+' 对，误报'+(s.fp>=+base.fp?'增加 ':'减少 ')+Math.abs(s.fp-base.fp)+' 对。'+(ci?'F1 提升 '+((s.f1-base.f1)*100).toFixed(2)+' 个百分点，95% 区间为 '+(ci.low*100).toFixed(2)+' 至 '+(ci.high*100).toFixed(2)+' 个百分点。':'');
+}
+for(const key of ['hybrid','control','sift','lightglue','lg_union']){const b=document.createElement('button');b.textContent=labels[key];b.value=key;b.onclick=()=>show(key);$('methods').append(b)}
+show('hybrid');
+$('miss').innerHTML=d.misses.map(x=>'<tr class="'+(x.kind==='all'?'current':'')+'"><td>'+kinds[x.kind]+'</td><td>'+x.outside_shortlist+'</td><td>'+x.rejected+'</td><td>'+x.misses+'</td></tr>').join('');
+for(const m of new Set(d.sensitivity.map(a=>a.min_inliers)))$('min').add(new Option(m,m));
+$('min').onchange=()=>{$('sensitivity').innerHTML=d.sensitivity.filter(a=>a.min_inliers===$('min').value).map(a=>row(a)).join('')};$('min').onchange();
+const t=r.seconds;
+$('timing').textContent='Apple M5 · 16 GiB。v0.3.5 对照耗时 '+t.baseline.toFixed(1)+' 秒。提取 RootSIFT 用时 '+t.extract.toFixed(1)+' 秒。两个匹配器各核对 '+fmt(r.checks)+' 个候选方向，SIFT 用时 '+t.sift.toFixed(1)+' 秒，LightGlue 用时 '+t.lightglue.toFixed(1)+' 秒。';
+if(d.cases.length){
+ $('review').hidden=false;
+ for(const [key,name] of Object.entries(cats))$('cat').add(new Option(name,key));
+ let idx=0,group=[];
+ function select(){
+  const cat=$('cat').value,items=d.cases.filter(c=>c.cat===cat);
+  $('edit').replaceChildren();
+  for(const k of Object.keys(kinds))if(items.some(c=>c.kind===k))$('edit').add(new Option(kinds[k],k));
+  choose();
+ }
+ function choose(){idx=0;group=d.cases.filter(c=>c.cat===$('cat').value&&c.kind===$('edit').value);view()}
+ function view(){
+  const c=group[idx];
+  $('number').textContent=(idx+1)+' / '+group.length;
+  for(const id of ['a','b'])$(id).src='data:image/jpeg;base64,'+c[id];
+  $('ca').textContent='图库 #'+c.g+'　'+c.gallery;
+  $('cb').textContent='查询 #'+c.q+'　'+c.source+(c.area?'　保留 '+pct(c.area):'');
+  $('caseTitle').textContent=(+c.positive?'同源':'来源编号不同')+'　·　'+cats[c.cat]+'　·　'+kinds[c.kind];
+  $('evidence').textContent=['control','sift','lightglue','hybrid'].map(k=>labels[k]+(+c[k]?' 命中':' 未命中')).join('　／　');
+ }
+ $('cat').onchange=select;$('edit').onchange=choose;
+ $('prev').onclick=()=>{idx=(idx-1+group.length)%group.length;view()};
+ $('next').onclick=()=>{idx=(idx+1)%group.length;view()};select();
+}
+</script></html>

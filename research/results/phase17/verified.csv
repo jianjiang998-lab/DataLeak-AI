@@ -1,0 +1,16 @@
+dataset,scope,method,tp,fp,fn,precision,recall,f1,queries,absent,false_queries
+real,all,robust,720,7,36,0.990371,0.952381,0.971005,1189,433,2
+real,all,regular,737,2,19,0.997294,0.974868,0.985953,1189,433,1
+real,all,v16,737,2,19,0.997294,0.974868,0.985953,1189,433,1
+real,extra,robust,28,0,0,1.0,1.0,1.0,43,15,0
+real,extra,regular,28,0,0,1.0,1.0,1.0,43,15,0
+real,extra,v16,28,0,0,1.0,1.0,1.0,43,15,0
+real,recapture,robust,172,1,18,0.99422,0.905263,0.947658,332,142,0
+real,recapture,regular,172,0,18,1.0,0.905263,0.950276,332,142,0
+real,recapture,v16,172,0,18,1.0,0.905263,0.950276,332,142,0
+real,screens,robust,186,4,18,0.978947,0.911765,0.944162,306,102,1
+real,screens,regular,203,0,1,1.0,0.995098,0.997543,306,102,0
+real,screens,v16,203,0,1,1.0,0.995098,0.997543,306,102,0
+real,transfer,robust,334,2,0,0.994048,1.0,0.997015,508,174,1
+real,transfer,regular,334,2,0,0.994048,1.0,0.997015,508,174,1
+real,transfer,v16,334,2,0,0.994048,1.0,0.997015,508,174,1

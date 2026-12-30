@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dataleak-ai"
+version = "0.25.5b1"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
+description = "Offline image split auditing and controlled leakage experiments"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "Pillow>=10.3", "scipy>=1.11"]
+
+[project.optional-dependencies]
+vision = ["torch>=2.4", "torchvision>=0.19", "timm>=1.0.20,<1.1", "safetensors>=0.4"]
+local = ["dataleak-ai[vision]", "opencv-python-headless>=4.10,<5"]
+benchmark = ["pyarrow>=15"]
+research = ["scikit-learn>=1.4"]
+test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/jianjiang998-lab/DataLeak-AI"
+Issues = "https://github.com/jianjiang998-lab/DataLeak-AI/issues"
+
+[project.scripts]
+dataleak = "dataleak.cli:main"
+
+[tool.setuptools.package-data]
+dataleak = ["*.html","fusion.json","adaptive.json","generalize.json","correspondence.json","local_descriptor.npz","micro.npz","chroma.npz","joint.json","verifier.json","agreement.json","footprint.json","ranker.json","priority.json"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]

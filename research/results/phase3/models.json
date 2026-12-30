@@ -1,0 +1,89 @@
+{
+  "no_clip": {
+    "version": "0.3.0",
+    "k": 8,
+    "features": [
+      "dinov2",
+      "structure",
+      "dinov2_gap",
+      "structure_gap"
+    ],
+    "weights": [
+      5.424891259653941,
+      2.1500510559364625,
+      13.743241671945421,
+      9.43912795078547
+    ],
+    "bias": -7.13018301625905,
+    "fit_positives": 1116,
+    "fit_negatives": 110989,
+    "threshold": 0.2662989239980257
+  },
+  "no_structure": {
+    "version": "0.3.0",
+    "k": 8,
+    "features": [
+      "dinov2",
+      "clip",
+      "dinov2_gap",
+      "clip_gap"
+    ],
+    "weights": [
+      5.423858430105453,
+      6.668564138642806,
+      17.290742003033568,
+      0.0
+    ],
+    "bias": -13.322339762376737,
+    "fit_positives": 1110,
+    "fit_negatives": 94373,
+    "threshold": 0.31978957540438974
+  },
+  "no_gaps": {
+    "version": "0.3.0",
+    "k": 8,
+    "features": [
+      "dinov2",
+      "clip",
+      "structure"
+    ],
+    "weights": [
+      13.991633925168284,
+      6.69412592569888,
+      8.105495744310783
+    ],
+    "bias": -22.008022563312082,
+    "fit_positives": 1116,
+    "fit_negatives": 144513,
+    "threshold": 0.6541846785868022
+  },
+  "fusion": {
+    "version": "0.3.0",
+    "k": 8,
+    "features": [
+      "dinov2",
+      "clip",
+      "structure",
+      "dinov2_gap",
+      "clip_gap",
+      "structure_gap"
+    ],
+    "weights": [
+      4.548653904953129,
+      4.685307130486482,
+      2.291624045457922,
+      14.019129546387898,
+      0.0,
+      9.30619037664904
+    ],
+    "bias": -10.839258627885165,
+    "fit_positives": 1116,
+    "fit_negatives": 144513,
+    "threshold": 0.3008035799358136
+  },
+  "tuned_dino": 0.802,
+  "tuned_both": [
+    0.802,
+    0.837
+  ]
+}

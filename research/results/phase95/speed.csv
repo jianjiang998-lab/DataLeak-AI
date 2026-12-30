@@ -1,0 +1,9 @@
+descriptor,trial,version,seconds,gallery,queries,pairs
+micro,0,full,8.7325,1200,624,4992
+micro,0,compact,5.6704,1200,624,4992
+micro,1,compact,4.963,1200,624,4992
+micro,1,full,9.5371,1200,624,4992
+chroma,0,full,14.5507,1200,624,7488
+chroma,0,compact,9.7609,1200,624,7488
+chroma,1,compact,9.6651,1200,624,7488
+chroma,1,full,14.4286,1200,624,7488

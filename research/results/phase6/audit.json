@@ -1,0 +1,16 @@
+{
+  "gallery": 10000,
+  "unique": 11694,
+  "social": {
+    "relations": 48,
+    "identical_pixels": 0
+  },
+  "confirm": {
+    "relations": 48,
+    "identical_pixels": 7
+  },
+  "holdout": {
+    "relations": 48,
+    "identical_pixels": 0
+  }
+}

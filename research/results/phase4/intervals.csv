@@ -1,0 +1,5 @@
+method,reference,low,high
+hybrid,control,0.43862,0.483513
+lg_union,control,0.398701,0.445052
+lightglue,sift,-0.046347,-0.028914
+lg_union,hybrid,-0.04797,-0.031377

@@ -1,0 +1,33 @@
+{
+  "candidates": 19263,
+  "budgets": {
+    "v195": 16223,
+    "guard": 16223,
+    "extra1": 16527,
+    "extra3": 17135,
+    "extra5": 17743,
+    "extra10": 19263
+  },
+  "source": {
+    "delta_recall": [
+      0.211111,
+      0.344444
+    ],
+    "delta_false_pairs": [
+      -3.0,
+      0.0
+    ],
+    "wins": 51,
+    "losses": 1,
+    "p": 2.353672812205332e-14
+  },
+  "localized": {
+    "delta_recall": [
+      0.211111,
+      0.344444
+    ],
+    "wins": 50,
+    "losses": 0,
+    "p": 1.7763568394002505e-15
+  }
+}

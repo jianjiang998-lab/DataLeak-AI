@@ -1,0 +1,15 @@
+{
+  "files": 3600,
+  "gallery": 1500,
+  "queries": 2100,
+  "positive": 1200,
+  "checks": 8030,
+  "gated": 4389,
+  "v4_pool": 877,
+  "tiles": 925,
+  "union": 1131,
+  "v4_s": 103.274,
+  "tile_s": 9.678,
+  "align_s": 18.001,
+  "lg_s": 65.213
+}

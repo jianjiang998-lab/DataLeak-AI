@@ -1,0 +1,11 @@
+dataset,scope,method,tp,fp,fn,precision,recall,f1,queries,absent,false_queries
+confirm,all,micro,98,2,10,0.98,0.907407,0.942308,216,108,0
+confirm,all,robust,98,1,10,0.989899,0.907407,0.94686,216,108,0
+confirm,recapture,micro,84,2,10,0.976744,0.893617,0.933333,188,94,0
+confirm,recapture,robust,84,1,10,0.988235,0.893617,0.938547,188,94,0
+confirm,shared,micro,14,0,0,1.0,1.0,1.0,28,14,0
+confirm,shared,robust,14,0,0,1.0,1.0,1.0,28,14,0
+validation,all,micro,81,0,15,1.0,0.84375,0.915254,144,48,0
+validation,all,robust,81,0,15,1.0,0.84375,0.915254,144,48,0
+validation,recapture,micro,81,0,15,1.0,0.84375,0.915254,144,48,0
+validation,recapture,robust,81,0,15,1.0,0.84375,0.915254,144,48,0

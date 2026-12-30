@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>几何校正与真实样本 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#182e32;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:auto;padding:34px 24px 54px}header,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-top:3px solid #163338;padding-top:20px}h1{font-size:clamp(25px,4vw,41px);letter-spacing:-.04em;line-height:1.23;margin:10px 0}h2{font-size:19px;margin:0 0 12px}small,p{color:#496263}p{margin:8px 0}small{font-size:13px}header b{color:#087669;font-size:12px;letter-spacing:.14em}section,.stats{background:white;padding:24px;border:1px solid #dfe4dc;border-radius:16px;margin-top:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#15393b;color:#fff;gap:18px}.stats strong{display:block;font-size:clamp(23px,3vw,34px);font-weight:550}.stats small{color:#c7dcda}.stats span{font-size:13px;color:#8de8c8}select,button{border:1px solid #aec3be;color:#193b36;border-radius:9px;background:white;font:inherit;min-height:40px;padding:6px 12px;max-width:100%;cursor:pointer}.row{display:grid;grid-template-columns:155px 1fr 118px;gap:18px;align-items:center;padding:12px 0;border-top:1px solid #e5ebe6}.track{background:#f3f6f4;border-radius:3px}.track+.track{margin-top:5px}.bar{height:10px;border-radius:3px;background:#9eadb6}.new{background:#07836d}.numbers{font-size:14px;text-align:right}i{display:inline-block;height:10px;width:14px;border-radius:2px;background:#9eadb6;margin-right:4px}table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px;text-align:right;border-bottom:1px solid #e5ebe6}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#53686a}.active{background:#e5f7f1;font-weight:600}.scroll{overflow-x:auto}.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}img{width:100%;height:305px;object-fit:contain;display:block;background:#142324;border-radius:10px}.photos div{min-width:0;overflow-wrap:anywhere}.notice{background:#fff5e4;border-left:4px solid #c98220;padding:10px 14px;color:#77501e;font-size:14px}.actions{justify-content:flex-start}button:hover{background:#e5f7f1}[hidden]{display:none!important}
+@media(max-width:650px){main{padding:18px 12px}section,.stats{padding:15px}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr auto;gap:5px}.tracks{grid-area:2/1/3/3}.photos{grid-template-columns:1fr}img{height:220px}select{font-size:14px}}
+</style></head><body><main>
+<header><div><b>DATALEAK AI　 /　 05.5</b><h1>几何校正与真实样本验证</h1></div><select id="domain" aria-label="选择测试集"><option value="mixed">混合图库 · 独立复验</option><option value="field">真实场景 · 公开样本</option><option value="synthetic">首轮 · 三个图库合计</option><option value="flowers">首轮 · Flowers 102</option><option value="textures">首轮 · DTD 纹理</option><option value="pets">首轮 · Oxford-IIIT Pet</option></select></header>
+<p id="note"></p><div class="stats" id="stats"></div>
+<section><div class="line"><h2>各组召回率</h2><small><i></i>v0.5　<i class="new"></i>v0.5.5</small></div><div id="bars"></div><p id="ci"></p><p class="notice" id="caution"></p></section>
+<section><h2>同一批查询下的消融实验</h2><div class="scroll"><table><thead><tr><th>方法</th><th>找回</th><th>误报</th><th>漏检</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead><tbody id="methods"></tbody></table></div><p>每种配置保留 v0.5 的全部命中。匹配器消融使用两种几何模型，几何模型消融使用两种匹配器。总误报包含无对应查询产生的配对。</p></section>
+<section hidden id="review"><div class="line"><h2>样本复核</h2><select id="category" aria-label="筛选案例"></select></div><div class="photos"><div><img id="left" alt="图库原图"><small id="l"></small></div><div><img id="right" alt="查询图"><small id="r"></small></div></div><p id="explanation"></p><div class="actions"><button id="prev">上一对</button><span id="counter"></span><button id="next">下一对</button></div></section>
+<p><small>离线实验记录　·　仅按已知来源编号计分。不同照片即使拍摄同一场景，也会被计为不同来源。统计区间来自 2,000 次查询级配对重采样，仅适用于当前图库。</small></p></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), pct=x=>(100*x).toFixed(2)+'%', delta=x=>(x>0?'+':'')+(100*x).toFixed(2);
+const labels={affine:'仿射',perspective:'透视',combined:'仿射＋透视＋调色',recompressed:'三次 JPEG 压缩','2-5':'保留面积 2%–5%','5-10':'保留面积 5%–10%',screenshot:'Flickr 网页截图',recapture:'UHDM 屏幕翻拍',shared:'V-SMUD 多次转传',negative:'无对应查询'};
+const modes={v5:'v0.5 · 跨域评分和旋转搜索',affine:'仅加仿射校正',perspective:'仅加透视校正',ratio:'仅加传统比率匹配校正',learned:'仅加学习式匹配校正',v55:'v0.5.5 · 两种匹配与校正'};
+let examples=[],index=0;
+function show(step){
+ const list=examples.filter(r=>!$('category').value||r.tag===$('category').value);if(!list.length)return;
+ index=(index+step+list.length)%list.length;const r=list[index];
+ $('left').src='data:image/jpeg;base64,'+r.a;$('right').src='data:image/jpeg;base64,'+r.b;
+ $('l').textContent='图库 · '+r.l;$('r').textContent='查询 · '+r.r;
+ $('explanation').textContent=labels[r.kind]+'　/　'+r.tag+'　·　v0.5 '+(r.before?'检出':'未检出')+'　·　'+(r.candidate?'进入几何候选池':'未进入几何候选池');
+ $('counter').textContent=(index+1)+' / '+list.length;
+}
+function render(){
+ const d=$('domain').value, field=d==='field', mixed=d==='mixed',rows=data.scores.filter(r=>r.domain===d),get=(m,g='all')=>rows.find(r=>r.method===m&&r.group===g);
+ $('note').textContent=field?'600 张图库图，94 张真实副本，120 张无对应查询。截图来自未登录的公开网页，翻拍与多平台转传按来源文件配对。':(mixed?'1,200 张图库图，800 张新副本，240 张无对应查询。花卉与纹理共同检索。':(d==='synthetic'?'三个独立图库共 1,200 张副本，360 张无对应查询。':'600 张图库图，400 张副本，120 张无对应查询。'))+'副本由程序裁剪后编辑，变换组与面积组有重叠。';
+ const a=get('v5'),b=get('v55');
+ $('stats').innerHTML=[['找回副本',b.tp+' / '+(+b.tp + +b.fn),a.tp],['误报对数',b.fp,a.fp],['召回率',pct(b.recall),pct(a.recall)],['F1',pct(b.f1),pct(a.f1)]].map(([k,v,o])=>'<div><small>'+k+'</small><strong>'+v+'</strong><span>v0.5　'+o+'</span></div>').join('');
+ $('bars').innerHTML=Object.keys(labels).filter(g=>g!=='negative'&&get('v55',g)).map(g=>{const u=get('v5',g),v=get('v55',g);return '<div class="row"><div>'+labels[g]+'</div><div class="tracks">'+[u,v].map((r,i)=>'<div class="track"><div class="bar '+(i?'new':'')+'" style="width:'+pct(r.recall)+'"></div></div>').join('')+'</div><div class="numbers">'+(+u.recall*100).toFixed(1)+' → '+(+v.recall*100).toFixed(1)+'%</div></div>'}).join('');
+ const ci=data.intervals.find(r=>r.domain===d&&r.reference==='v5');
+ $('ci').textContent='F1 变化 '+delta(b.f1-a.f1)+' 个百分点，95% 区间为 '+delta(ci.low)+' 至 '+delta(ci.high)+' 个百分点。';
+ $('caution').textContent=field?'新版多找回一张网页截图，但增加两对误报。样本只覆盖一个公开账号和两套配对数据，不能推断其他平台与设备的效果。':mixed?'三种变换叠加后仍漏掉过半。独立复验中，在传统比率匹配的基础上增加学习式匹配，多找回两对，收益较小。':'首轮数据参与了两种匹配器组合方案的选择。最终结论请查看独立复验。';
+ $('methods').innerHTML=Object.entries(modes).map(([k,name])=>{let r=get(k);return '<tr class="'+(k==='v55'?'active':'')+'">'+[name,r.tp,r.fp,r.fn,pct(r.precision),pct(r.recall),pct(r.f1)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'}).join('');
+ examples=data.cases.filter(r=>d==='synthetic'?['flowers','textures','pets'].includes(r.domain):r.domain===d);
+ $('review').hidden=!examples.length;$('category').innerHTML='<option value="">全部案例</option>'+[...new Set(examples.map(r=>r.tag))].map(k=>'<option>'+k+'</option>').join('');index=0;show(0)
+}
+$('domain').onchange=render;$('category').onchange=()=>{index=0;show(0)};$('next').onclick=()=>show(1);$('prev').onclick=()=>show(-1);render();
+</script></body></html>

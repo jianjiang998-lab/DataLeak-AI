@@ -1,0 +1,50 @@
+[
+  {
+    "group": "large",
+    "pairs": 96,
+    "mode": "before",
+    "opens": 104,
+    "seconds": 3.4088,
+    "alignments": 12
+  },
+  {
+    "group": "large",
+    "pairs": 96,
+    "mode": "after",
+    "opens": 20,
+    "seconds": 0.7062,
+    "alignments": 12
+  },
+  {
+    "group": "large",
+    "pairs": 96,
+    "mode": "after",
+    "opens": 20,
+    "seconds": 0.4763,
+    "alignments": 12
+  },
+  {
+    "group": "large",
+    "pairs": 96,
+    "mode": "before",
+    "opens": 104,
+    "seconds": 2.8458,
+    "alignments": 12
+  },
+  {
+    "group": "trace",
+    "pairs": 1748,
+    "mode": "before",
+    "opens": 2185,
+    "seconds": 2.2764,
+    "alignments": 785
+  },
+  {
+    "group": "trace",
+    "pairs": 1748,
+    "mode": "after",
+    "opens": 1304,
+    "seconds": 1.8839,
+    "alignments": 785
+  }
+]

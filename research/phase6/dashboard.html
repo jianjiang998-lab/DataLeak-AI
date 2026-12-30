@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>候选检索与误报分析 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f0;color:#182e32;font:15px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:auto;padding:34px 24px 54px}header,.line,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-top:3px solid #163338;padding-top:20px}h1{font-size:clamp(25px,4vw,41px);letter-spacing:-.04em;line-height:1.23;margin:10px 0}h2{font-size:19px;margin:0 0 12px}small,p{color:#496263}p{margin:8px 0}small{font-size:13px}header b{color:#087669;font-size:12px;letter-spacing:.14em}section,.stats{background:white;padding:24px;border:1px solid #dfe4dc;border-radius:16px;margin-top:16px}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#15393b;color:#fff;gap:18px}.stats strong{display:block;font-size:clamp(23px,3vw,34px);font-weight:550}.stats small{color:#c7dcda}.stats span{font-size:13px;color:#8de8c8}select,button{border:1px solid #aec3be;color:#193b36;border-radius:9px;background:white;font:inherit;min-height:40px;padding:6px 12px;max-width:100%;cursor:pointer}.row{display:grid;grid-template-columns:155px 1fr 118px;gap:18px;align-items:center;padding:12px 0;border-top:1px solid #e5ebe6}.track{background:#f3f6f4;border-radius:3px}.track+.track{margin-top:5px}.bar{height:10px;border-radius:3px;background:#9eadb6}.new{background:#07836d}.numbers{font-size:14px;text-align:right}i{display:inline-block;height:10px;width:14px;border-radius:2px;background:#9eadb6;margin-right:4px}table{font-size:14px;border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px;text-align:right;border-bottom:1px solid #e5ebe6}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#53686a}.active{background:#e5f7f1;font-weight:600}.scroll{overflow-x:auto}.photos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}img{width:100%;height:305px;object-fit:contain;display:block;background:#142324;border-radius:10px}.photos div{min-width:0;overflow-wrap:anywhere}.notice{background:#fff5e4;border-left:4px solid #c98220;padding:10px 14px;color:#77501e;font-size:14px}.actions{justify-content:flex-start}button:hover{background:#e5f7f1}[hidden]{display:none!important}
+@media(max-width:650px){main{padding:18px 12px}section,.stats{padding:15px}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr auto;gap:5px}.tracks{grid-area:2/1/3/3}.photos{grid-template-columns:1fr}img{height:220px}select{font-size:14px}}
+.bar{min-width:2px}.line>div{display:flex;gap:6px}.metric{color:#087669;font-weight:600}.row{grid-template-columns:190px 1fr 120px}.row strong{text-align:right}section h2{margin-top:8px}.label{font-size:12px;letter-spacing:.16em;color:#087669}button:focus-visible{outline:2px solid teal}@media(max-width:650px){.row{grid-template-columns:1fr auto}.row>div:nth-child(2){grid-area:2/1/3/3}.line>div{flex-wrap:wrap}}
+</style></head><body><main>
+<header><div><b>DATALEAK AI　 /　 06</b><h1>万张图库中的局部检索</h1></div><select aria-label="查询组" id="scope"><option value="all">全部查询</option><option value="fresh">新增裁剪</option><option value="mixed">历史裁剪</option><option value="field">历史真实样本</option></select></header>
+<p>图库固定为 10,000 张。候选召回率衡量原图能否进入待核对列表，最终命中还需通过同源验证。</p>
+<div class="stats" id="stats"></div>
+<section><div class="line"><h2>固定预算下，各方法能找回多少原图？</h2><select id="budget" aria-label="每张查询的候选数"><option value="8">前 8 名</option><option value="4">前 4 名</option><option value="1">第 1 名</option></select></div>
+<div id="bars"></div><p>融合列表依次保留 RGB 分块、DINOv2 局部和全图各自的首位，去重后再按加权排名补齐。第 1 名因此与 RGB 分块一致。</p>
+<div class="scroll"><table><thead><tr><th>前 8 名消融</th><th>移除后找回</th><th>相对完整融合</th></tr></thead><tbody id="drop"></tbody></table></div></section>
+<section><h2>增加候选后，几何验证的效果</h2><div class="scroll"><table><thead><tr><th>阶段</th><th>找回</th><th>误报</th><th>漏检</th><th>F1</th></tr></thead><tbody id="geom"></tbody></table></div><p>万张实验使用 v0.5.5 的 RootSIFT、全图近邻和分块候选作为对照，未计入旧版其他评分与旋转搜索。完整扫描在下方单独比较。</p></section>
+<section><div class="line"><h2>完整扫描 · 同源判定</h2><select id="group" aria-label="扫描测试集"><option value="holdout">转传 · 最终复验</option><option value="mixed">花卉与纹理 · 历史混合图库</option><option value="field">截图、翻拍与转传 · 历史组</option><option value="social">转传 · 开发 A</option><option value="confirm">转传 · 开发 B</option></select></div>
+<div class="scroll"><table><thead><tr><th>方法</th><th>找回</th><th>误报</th><th>精确率</th><th>召回率</th><th>F1</th></tr></thead><tbody id="final"></tbody></table></div>
+<p id="ci"></p><p class="notice" id="note"></p>
+<div id="review" hidden><div class="line"><h2>人工复核</h2><select id="kind" aria-label="案例类型"></select></div>
+<div class="photos"><div><img id="a" alt="图库照片"><small id="left"></small></div><div><img id="b" alt="查询照片"><small id="right"></small></div></div><p id="desc"></p><div class="actions"><button id="prev">上一对</button><span id="count"></span><button id="next">下一对</button></div></div></section>
+<section><h2>局部描述网络 · 开发集表现</h2><p>冻结 DINOv2，用 19,182 个局部对应点对训练 384 → 160 → 64 维投影。每轮用相同的 24 批开发样本在 60 张来源中选出一个匹配位置。</p>
+<div id="epochs" style="display:flex;align-items:end;gap:4px;height:108px"></div><p id="epoch"></p><p>柱高表示 60 选 1 的正确率，使用 80% 到 90% 的纵轴范围。该结果不等于万张图库召回率。</p></section>
+<p><small>本地实验 · Mac M5 / 16 GB　　测试使用已知来源编号，内容相似但编号不同的照片按误报统计。</small></p></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), pct=x=>(100*Number(x)).toFixed(2)+'%', sign=x=>(x>0?'+':'')+x;
+const names={fusion:'六路融合',patch:'DINOv2 局部',global:'DINOv2 全图',tile:'RGB 多尺度分块',trained:'自研局部描述网络',superpoint:'SuperPoint',disk:'DISK'};
+function row(values,mark){return '<tr class="'+(mark?'active':'')+'">'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>'}
+function draw(){
+ const s=$('scope').value,k=$('budget').value;
+ const get=m=>data.retrieval.find(r=>r.scope===s&&r.method===m),o=get('old'),v=get('extended');
+ $('stats').innerHTML=[['对照候选召回',pct(o.recall),o.found+' / '+o.total],['扩展候选召回',pct(v.recall),v.found+' / '+v.total],['新增找回',sign(v.found-o.found)+' 张',v.queries+' 张查询'],['待验证配对',Number(v.pairs).toLocaleString(),'对照 '+Number(o.pairs).toLocaleString()]].map(([t,f,n])=>'<div><small>'+t+'</small><strong>'+f+'</strong><span>'+n+'</span></div>').join('');
+ $('bars').innerHTML=Object.keys(names).sort((a,b)=>get(b+k).recall-get(a+k).recall).map(m=>{const r=get(m+k);return '<div class="row"><div>'+names[m]+'</div><div class="track"><div class="bar '+(m==='fusion'?'new':'')+'" style="width:'+pct(r.recall)+'"></div></div><strong>'+r.found+' · '+pct(r.recall)+'</strong></div>'}).join('');
+ $('drop').innerHTML=Object.keys(names).slice(1).map(m=>{const r=get('without_'+m);return row(['去掉 '+names[m],r.found,sign(r.found-get('fusion8').found)])}).join('');
+ const geo={old:'对照候选＋几何',extended:'扩展候选＋几何',strict:'提高大区域匹配要求',v6:'再核对竞争候选'};
+ $('geom').innerHTML=data.geometry.filter(r=>r.scope===s).map(r=>row([geo[r.method],r.tp,r.fp,r.fn,pct(r.f1)],r.method==='v6')).join('');
+}
+let items=[],index=0;
+function photo(step){
+ const list=items.filter(r=>!$('kind').value||r.label===$('kind').value);if(!list.length)return;
+ index=(index+step+list.length)%list.length;const r=list[index];for(let key of ['a','b'])$(key).src='data:image/jpeg;base64,'+r[key];
+ $('left').textContent='图库 · '+r.left;$('right').textContent='查询 · '+r.right;
+ $('desc').textContent=r.label+'　/　v0.5.5 '+(+r.old?'检出':'未检出')+'　·　v0.6 '+(+r.new?'检出':'未检出');$('count').textContent=(index+1)+' / '+list.length;
+}
+function compare(){
+ const id=$('group').value,methods={v55:'v0.5.5',expanded:'只扩展候选',strict:'增加细节与置信度筛选',v6:'v0.6 · 进一步核对竞争候选'};
+ $('final').innerHTML=data.scores.filter(r=>r.scope===id).map(r=>row([methods[r.method],r.tp,r.fp,pct(r.precision),pct(r.recall),pct(r.f1)],r.method==='v6')).join('');
+ const ci=data.intervals.find(r=>r.scope===id);
+ $('ci').textContent='按查询配对重采样 2,000 次，F1 差值的 95% 区间为 '+sign((100*ci.low).toFixed(2))+' 至 '+sign((100*ci.high).toFixed(2))+' 个百分点。';
+ $('note').textContent=id==='holdout'?'规则冻结后更换转传来源和干扰图。600 张图库图、48 张已知转传副本和 120 张无对应查询。只覆盖一个平台组合。':id==='mixed'?'复用 v0.5.5 的 1,200 张图库图。提高审核要求会漏掉部分真实裁剪。':id==='field'?'真实组包含 22 张 Flickr 网页截图、24 张屏幕翻拍和 48 张多次转传图。该组用于分析误报。':'此组参与误报规则开发。开发 B 有 7 对同源图片在转传前后像素未变。';
+ items=data.cases.filter(r=>r.scope===id);$('review').hidden=!items.length;
+ $('kind').innerHTML='<option value="">全部案例</option>'+Array.from(new Set(items.map(r=>r.label)),v=>'<option>'+v+'</option>').join('');index=0;photo(0)
+}
+function epoch(r){$('epoch').textContent='第 '+r.epoch+' 轮　·　开发集正确率 '+pct(r.dev_top1)+'　·　训练损失 '+r.loss.toFixed(4)}
+for(const r of data.training.history){
+ const b=document.createElement('button');b.textContent=r.epoch;b.setAttribute('aria-label','第 '+r.epoch+' 轮');
+ b.style.cssText='width:4%;flex:1;min-height:12px;padding:0;font-size:10px;color:white;border:0;border-radius:4px;background:'+(r.epoch===data.training.best_epoch?'#07836d':'#647e86')+';height:'+((r.dev_top1-.8)*1000)+'%';b.onclick=()=>epoch(r);$('epochs').appendChild(b)
+}
+$('scope').onchange=draw;$('budget').onchange=draw;$('group').onchange=compare;$('kind').onchange=()=>{index=0;photo(0)};$('prev').onclick=()=>photo(-1);$('next').onclick=()=>photo(1);draw();compare();epoch(data.training.history[data.training.best_epoch-1]);
+</script></body></html>

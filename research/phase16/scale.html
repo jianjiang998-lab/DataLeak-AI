@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>裁剪召回与误报 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#182f33;font:16px/1.65 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:34px 22px}a{color:#006958;text-decoration-thickness:1px;text-underline-offset:4px}h1{font-size:clamp(27px,5vw,45px);line-height:1.22;letter-spacing:-.03em;margin:32px 0 10px}p{margin:9px 0 20px;color:#465f5e}section{padding:clamp(14px,3vw,30px);border-radius:18px;background:white;border:1px solid #dce4de;margin-top:22px}label{display:grid;font-weight:650;gap:6px}select{background:white;border:1px solid #9cb5ae;border-radius:9px;color:inherit;font:inherit;padding:10px;max-width:100%;width:100%}.grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}strong{display:block;font-size:clamp(25px,4vw,36px);line-height:1.45;font-weight:670;font-variant-numeric:tabular-nums}#diff{color:#066250}#fp{color:#984422}.line{margin:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.track{grid-column:1/-1;border-radius:8px;background:#e6ebe7;height:14px}.bar{height:100%;border-radius:8px;background:#54809a}.line:last-child .bar{background:#00745f}.scroller{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px;border-bottom:1px solid #e4eae4}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:14px;color:#506562}footer,small{font-size:14px}footer{margin:18px 0}h2{font-size:19px}a:focus-visible,select:focus-visible{outline:3px solid #a45123}@media(max-width:560px){main{padding:20px 14px}.grid.controls{grid-template-columns:1fr}label{font-size:15px}.line{font-size:14px}}
+</style>
+<main>
+<a href="index.html">← DataLeak AI 实验总览</a>
+<h1>多找回了多少原图？</h1>
+<p>在同一批查询上，对照正确匹配和误报。不同组的图库、编辑方法和难度各不相同。</p>
+<div class="grid controls"><label>实验组<select id="group"></select></label><label>查看范围<select id="scope"></select></label></div>
+<section aria-live="polite">
+<div class="grid"><div>正确匹配<strong id="diff"></strong></div><div>误报对数<strong id="fp"></strong></div></div>
+<p id="note"></p><p id="funnel"></p><div id="bars"></div>
+<div class="scroller" tabindex="0"><table><thead><tr><th>方法</th><th>找回</th><th>漏检</th><th>误报对</th><th>库外误报查询</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="summary"></p><a id="doc">实验说明</a>　<a id="csv">下载分组数据</a>
+</section>
+<footer>正确匹配包含需要额外核对的提议。误报对数统计所有错误配对，库外误报查询只统计原图不在图库、却被报告匹配的查询。补报需要人工核对，报告不会删除原图。</footer>
+</main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent)
+const titles={v16:'v0.16.0',top1:'仅第 1 个位置',top2:'前 2 个位置',top4:'前 4 个位置',top8:'前 8 个位置',top12:'错切校正 · 前 12 个',robust:'v0.9.5',regular:'v0.16.0 常规组',extra:'新增网页截图',transfer:'转传',screens:'历史网页截图',recapture:'屏幕翻拍',all:'全部查询',combined:'复合变换',stretched:'额外拉伸与偏色',reshared:'再次缩放与压缩',flowers:'花卉',textures:'纹理',consensus:'v0.12.0',footprint:'v0.14.5',before:'v0.14.5',after:'v0.15.0',original:'v0.14.5',permissive:'宽松规则回放',strict:'v0.15.5',base:'v0.15.0',rank1:'每路前 1 个窗口',rank2:'每路前 2 个窗口',rank4:'每路前 4 个窗口',new:'v0.16.0'}
+function draw(){
+ const d=data[$('group').value],rows=d.rows.filter(r=>r.scope===$('scope').value),a=rows[0],b=rows[rows.length-1]
+ $('diff').textContent=a.tp+' → '+b.tp
+ $('fp').textContent=a.fp+' → '+b.fp
+ $('note').textContent=d.note+' 当前范围内，'+(+a.tp + +a.fn)+' 张有原图，'+a.absent+' 张无原图。'
+ const steps=d.stages.filter(r=>r.scope===a.scope),first=steps[0],last=steps[steps.length-1]
+ $('funnel').hidden=!first
+ $('funnel').textContent=first?'候选对 '+first.candidates+' → '+last.candidates+'，正确来源入围 '+first.entered+' → '+last.entered+' / '+last.positives+'。新增命中中，'+last.from_new+' 个来自新候选，'+last.from_old+' 个来自已有候选。':''
+ $('bars').replaceChildren();$('rows').replaceChildren()
+ for(const r of rows){
+  const name=titles[r.method]||r.method,rate=(100*r.recall).toFixed(1)
+  const line=document.createElement('div');line.className='line'
+  line.innerHTML='<span></span><b>'+rate+'%</b><div class="track"><div class="bar" style="width:'+rate+'%"></div></div>'
+  line.firstChild.textContent=name;$('bars').append(line)
+  const tr=$('rows').insertRow()
+  for(const v of [name,r.tp,r.fn,r.fp,r.false_queries+' / '+r.absent])tr.insertCell().textContent=v
+ }
+ const delta=100*(b.recall-a.recall)
+ $('summary').textContent='表中首尾两项的召回率差为 '+(delta>0?'+':'')+delta.toFixed(2)+' 个百分点。'
+ $('doc').href='../research/'+d.doc+'.md';$('csv').href='../research/results/'+d.folder+'/verified.csv'
+}
+function select(){
+ const d=data[$('group').value];$('scope').replaceChildren()
+ for(const s of new Set(d.rows.map(r=>r.scope)))$('scope').add(new Option(titles[s]||('保留面积 '+s.replace('-','% 至 ')+'%'),s))
+ draw()
+}
+data.forEach((d,i)=>$('group').add(new Option(d.title,i)))
+$('group').onchange=select;$('scope').onchange=draw;select()
+</script></html>

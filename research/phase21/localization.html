@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>极端裁剪 · DataLeak AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;font:16px/1.65 system-ui,sans-serif;color:#152f34;font-variant-numeric:tabular-nums}main{max-width:1000px;margin:auto;padding:32px 22px}a{color:#006451;text-underline-offset:4px}header{padding:32px 0 20px}h1{line-height:1.2;letter-spacing:-.03em;font-size:clamp(26px,4.6vw,44px);margin:6px 0 12px}small{font-weight:650;color:#006451;letter-spacing:.04em}p{color:#476266;margin:8px 0 15px}section{background:white;border:1px solid #d9e4df;padding:clamp(16px,3vw,28px);border-radius:18px;margin:20px 0}label{font-weight:600;display:grid;gap:5px}select{color:#152f34;background:#fff;font:inherit;border:1px solid #8ca7a2;border-radius:10px;padding:10px;max-width:100%;min-width:0}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #b35522}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.numbers{grid-template-columns:repeat(3,1fr)}strong{display:block;color:#036753;font-size:clamp(23px,3vw,33px);line-height:1.35}.row{margin:18px 0}.track{margin:5px 0;background:#e6eeeb;height:14px;border-radius:6px;overflow:hidden;display:flex}.track span{height:100%}h2{font-size:20px;margin:0 0 10px}.line{display:flex;justify-content:space-between;gap:4px}.scroll{overflow:auto}table{font-size:15px;width:100%;white-space:nowrap;text-align:right;border-collapse:collapse}td,th{padding:11px;border-bottom:1px solid #e2ece9}td:first-child,th:first-child{text-align:left;padding-left:0}tr:last-child td{font-weight:700;color:#016452}footer{font-size:14px}#note{font-size:15px}#miss{color:#8a431f}#loss{margin-top:21px}@media(max-width:560px){main{padding:20px 13px}label{font-size:15px}.grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(2,1fr);font-size:14px}.line{font-size:14px}}
+</style>
+<main>
+<a href="index.html">← DataLeak AI 实验总览</a>
+<header><small>图片来源与区域核验　/　0.10% 至 0.20%</small>
+<h1>找对了原图，裁剪位置也对吗？</h1>
+<p>对照扫描器报告的四边形和生成裁剪时记录的真实位置。每组含同等数量的库内、库外查询，全部为模拟编辑。第 21 至 23 阶段按目标面积分档，像素取整会使实际面积略有偏差。从 23.5 开始按实际面积分档。</p></header>
+<div class="grid"><label>实验组<select id="group"></select></label><label>面积或变换<select id="scope"></select></label></div>
+<section aria-live="polite">
+<div class="grid numbers"><div>来源正确<strong id="src"></strong></div><div>位置也正确<strong id="loc"></strong></div><div>找错来源<strong id="miss"></strong></div></div>
+<p id="note"></p>
+<div id="bars"></div><p id="loss"></p>
+</section>
+<section><h2>逐项比较</h2>
+<div class="scroll" tabindex="0"><table><thead><tr><th>方法</th><th>来源入围</th><th>来源正确</th><th>位置也正确</th><th>位置错误</th><th>来源错误</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="explain"></p><a id="doc">实验方法</a>　<a id="raw">逐组数据</a>　<a id="pairs">逐对记录</a>
+</section>
+<footer>按原图编号判断来源。在查询的中部取九个点，经预测区域映射到原图，再用已知变换映射回查询。横纵坐标分别按宽高归一化，九点距离的中位数不超过 0.10 才记为位置正确。误报只统计不同来源的配对，同源错位另列。</footer>
+</main>
+<script id="data" type="application/json">__DATA__</script><script>
+const $=id=>document.getElementById(id),groups=JSON.parse($('data').textContent)
+const names={peak:'v0.25.5 · 平移核验',spatial:'v0.24.5 · 空间核验',transfer:'转传',recapture:'翻拍',screens:'网页截图',extra1:'补查 1 张',extra3:'补查 3 张',extra10:'补查 10 张',extra5:'v0.23.5 · 补查 5 张',smooth:'平滑区域',guard:'v0.22.0',transfer_random:'转传 · 随机',transfer_smooth:'转传 · 平滑',screens_random:'网页截图 · 随机',screens_smooth:'网页截图 · 平滑',recapture_random:'翻拍 · 随机',recapture_smooth:'翻拍 · 平滑',all:'全部',combined:'复合变换',reshared:'追加偏色、拉伸与压缩',v195:'v0.19.5',one_start:'每张原图只试一个位置',no_gap:'取消分差和重复检查',relaxed:'放宽核验分数',native:'v0.21.0'}
+function draw(){
+ const panel=groups[$('group').value],rows=panel.rows.filter(x=>x.scope===$('scope').value),a=rows[0],b=rows.at(-1),n=+b.tp + +b.fn
+ for(const [id,k] of [['src','tp'],['loc','localized'],['miss','fp']])$(id).textContent=a[k]+' → '+b[k]
+ $('note').textContent='应找回 '+n+' 张原图，另有 '+b.absent+' 张查询的来源不在图库中。'
+ $('bars').replaceChildren()
+ for(const [text,value,color] of [['进入候选的正确来源',b.entered,'#608596'],['最终找对原图',b.tp,'#2c847c'],['原图和位置均正确',b.localized,'#00614e']]){
+ const line=document.createElement('div')
+ line.className='row'
+ line.innerHTML='<div class="line"><span>'+text+'</span><b>'+value+' / '+n+'　'+(value*100/n).toFixed(1)+'%</b></div><div class="track"><span style="background:'+color+';width:'+value*100/n+'%"></span></div>'
+ $('bars').append(line)
+ }
+ $('loss').textContent='新版还有 '+(n-b.entered)+' 张正确原图未入围，'+(b.entered-b.tp)+' 张入围后未匹配，'+b.wrong_region+' 张找对了原图但位置偏差过大。'
+ $('rows').replaceChildren()
+ for(const r of rows){
+ const tr=$('rows').insertRow()
+ for(const v of [names[r.method]||r.method,r.entered,r.tp,r.localized,r.wrong_region,r.fp])tr.insertCell().textContent=v
+ }
+ $('explain').textContent=panel.note||'首尾两行来自完整扫描。中间三行重放相同的窗口记录，单项改动互相独立。'
+ $('doc').href='../research/'+panel.doc+'.md'
+ for(const [id,f] of [['raw','verified'],['pairs','pairs']])$(id).href='../research/results/'+panel.folder+'/'+f+'.csv'
+}
+function group(){
+ const panel=groups[$('group').value];$('scope').replaceChildren()
+ for(const s of new Set(panel.rows.map(x=>x.scope)))$('scope').add(new Option(names[s]||(s.match(/^[0-9]/)?s.replace('-','% 至 ')+'%':s),s))
+ draw()
+}
+groups.forEach((v,i)=>$('group').add(new Option(v.label,i)))
+$('group').onchange=group;$('scope').onchange=draw;group()
+</script></html>

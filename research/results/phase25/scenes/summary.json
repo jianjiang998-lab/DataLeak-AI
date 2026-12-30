@@ -1,0 +1,31 @@
+{
+  "candidates": 11467,
+  "budgets": {
+    "v195": 10467,
+    "extra5": 11467,
+    "spatial": 11467,
+    "peak": 11467
+  },
+  "source": {
+    "delta_recall": [
+      0.091667,
+      0.241667
+    ],
+    "delta_false_pairs": [
+      -3.0,
+      0.0
+    ],
+    "wins": 23,
+    "losses": 3,
+    "p": 8.797645568847656e-05
+  },
+  "localized": {
+    "delta_recall": [
+      0.116667,
+      0.258333
+    ],
+    "wins": 22,
+    "losses": 0,
+    "p": 4.76837158203125e-07
+  }
+}

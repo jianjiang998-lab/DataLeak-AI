@@ -1,0 +1,4 @@
+task,images,pairs,seconds,new,loaded,reused,computed,bytes
+cold,10064,10,218.679,10064,0,0,64,2025926656
+warm,10064,10,25.958,0,0,64,0,2025926656
+append,10072,10,74.008,8,10000,64,8,2027544576

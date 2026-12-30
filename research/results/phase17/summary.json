@@ -1,0 +1,14 @@
+{
+  "delta_recall": [
+    0.011905,
+    0.034392
+  ],
+  "delta_false_pairs": [
+    -11.0,
+    -1.0
+  ],
+  "gained": 18,
+  "lost": 1,
+  "removed_repeat_queries": 120,
+  "exact_p": 7.62939453125e-05
+}

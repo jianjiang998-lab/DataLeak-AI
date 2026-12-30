@@ -1,0 +1,62 @@
+{
+  "files": 7138,
+  "gallery": 3157,
+  "queries": 3981,
+  "cross_pairs": 12568017,
+  "positives": 2029,
+  "queries_by_edit": {
+    "area10": 300,
+    "perspective": 300,
+    "screen": 300,
+    "strong": 229,
+    "negative": 1952,
+    "rotate": 300,
+    "flip": 300,
+    "area05": 300
+  },
+  "unique_candidates": 13769,
+  "checks": 14797,
+  "reachable": 1830,
+  "seconds": {
+    "baseline": 504.243,
+    "extract": 305.621,
+    "words": 38.037,
+    "shortlist": 1.576,
+    "sift": 45.904,
+    "lightglue": 179.153
+  },
+  "control": {
+    "classic_s": 29.304,
+    "dinov2": {
+      "repo": "timm/vit_small_patch14_dinov2.lvd142m",
+      "revision": "4610ca143709d58a633b6397a74412c2c3842454",
+      "dim": 384,
+      "device": "mps",
+      "batch_size": 16,
+      "images": 7138,
+      "load_s": 0.414,
+      "extract_s": 155.073,
+      "images_s": 46.03,
+      "max_sampled_driver_mib": 1202.7
+    },
+    "clip": {
+      "repo": "timm/vit_base_patch32_clip_224.openai",
+      "revision": "a6f597a30f7b82c51704746581f9a4e41421e878",
+      "dim": 512,
+      "device": "mps",
+      "batch_size": 16,
+      "images": 7138,
+      "load_s": 2.594,
+      "extract_s": 157.92,
+      "images_s": 45.2,
+      "max_sampled_driver_mib": 436.7
+    },
+    "local": {
+      "tested": 124662,
+      "added": 106,
+      "seconds": 154.633,
+      "side_px": 96
+    },
+    "total_s": 504.243
+  }
+}

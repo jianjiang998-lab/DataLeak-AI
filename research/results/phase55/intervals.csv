@@ -1,0 +1,13 @@
+domain,reference,low,high
+flowers,v5,0.037615,0.075047
+flowers,ratio,0.0,0.004831
+textures,v5,0.060404,0.107454
+textures,ratio,-0.002332,0.008297
+pets,v5,0.054808,0.103076
+pets,ratio,0.0,0.005567
+field,v5,-0.019461,0.011934
+field,ratio,0.0,0.0
+mixed,v5,0.068675,0.102372
+mixed,ratio,0.0,0.004232
+synthetic,v5,0.058712,0.084192
+synthetic,ratio,-0.000224,0.004428

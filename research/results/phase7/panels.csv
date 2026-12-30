@@ -1,0 +1,7 @@
+scope,method,tp,fp,fn,precision,recall,f1
+screens,efficient,24,0,0,1.0,1.0,1.0
+screens,tiny,24,0,0,1.0,1.0,1.0
+field,efficient,94,1,0,0.989474,1.0,0.994709
+field,tiny,94,1,0,0.989474,1.0,0.994709
+holdout,efficient,48,0,0,1.0,1.0,1.0
+holdout,tiny,48,0,0,1.0,1.0,1.0
