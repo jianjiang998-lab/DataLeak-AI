@@ -1,0 +1,9 @@
+panel,scope,method,queries,positive,candidates,correct,wrong
+dev,all,original,480,300,1440,196,0
+dev,all,supplement,480,300,1440,202,0
+dev,recapture,original,160,100,480,93,0
+dev,recapture,supplement,160,100,480,99,0
+remaining,all,original,709,456,2127,320,0
+remaining,all,supplement,709,456,2127,327,0
+remaining,recapture,original,172,90,516,80,0
+remaining,recapture,supplement,172,90,516,87,0

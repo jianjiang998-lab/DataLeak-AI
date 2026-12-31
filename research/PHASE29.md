@@ -43,3 +43,5 @@ PYTHONPATH="$P/frozen/src:." TRACE="$P/field.json" python -m research.phase24.re
 python -m research.phase29.learn "$B" "$P/models"
 python -m research.phase29.evaluate "$P" "$P/results"
 ```
+
+[后续翻拍漏检分析与补充核验实验](PHASE305.md)
