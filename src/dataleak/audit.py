@@ -91,7 +91,7 @@ def read(path, root, split):
     )
 
 
-def collect(root, limit=None):
+def collect(root, limit=None, *, progress=None):
     limit = MAX_IMAGES if limit is None else limit
     samples, skipped = [], []
     for split in SPLITS:
@@ -124,6 +124,8 @@ def collect(root, limit=None):
                         "reason": type(exc).__name__,
                     }
                 )
+            if progress and (len(samples) + len(skipped)) % 100 == 0:
+                progress("read", len(samples) + len(skipped), None)
     if len({x.split for x in samples}) < 2:
         raise ValueError(
             "Need readable images in at least two subfolders named train, val or test."
@@ -131,14 +133,19 @@ def collect(root, limit=None):
     return samples, skipped
 
 
-def compare(samples, radius=12, min_corr=0.975, mirror=True, geometry=True):
+def compare(
+    samples, radius=12, min_corr=0.975, mirror=True, geometry=True, *, progress=None
+):
     if not (0 <= radius <= 63 and 0 <= min_corr <= 1):
         raise ValueError("Expected radius 0–63 and correlation 0–1")
     matches = {}
     groups = [
         [i for i, s in enumerate(samples) if s.split == split] for split in SPLITS
     ]
-    for left, right in combinations([g for g in groups if g], 2):
+    splits = list(combinations([g for g in groups if g], 2))
+    total = sum(len(left) * len(right) for left, right in splits)
+    done = 0
+    for left, right in splits:
         ref = np.stack([samples[j].bits[0] for j in right])
         for start in range(0, len(left), 128):
             block = left[start : start + 128]
@@ -183,6 +190,9 @@ def compare(samples, radius=12, min_corr=0.975, mirror=True, geometry=True):
                         raise ValueError(
                             f"Over {MAX_PAIRS:,} matches. Reduce the input size or tighten thresholds."
                         )
+            done += len(block) * len(right)
+            if progress:
+                progress("compare", done, total)
     return sorted(
         matches.values(),
         key=lambda m: (m["kind"] != "exact", -m["corr"], m["distance"]),
@@ -200,6 +210,7 @@ def audit(
     download=False,
     batch_size=16,
     cache_dir=None,
+    progress=None,
     **settings,
 ):
     if cache_dir is not None and encoder not in (
@@ -218,6 +229,8 @@ def audit(
         raise ValueError(
             "--cache-dir supports efficient, tiny, priority, micro, robust, joint, precise, consensus, footprint, shear and native only."
         )
+    if progress:
+        progress("read", 0, None)
     items, skips = collect(
         Path(root),
         12000
@@ -237,6 +250,7 @@ def audit(
             "native",
         )
         else None,
+        progress=progress,
     )
     params = {
         "radius": 12,
@@ -245,7 +259,9 @@ def audit(
         "geometry": True,
         **settings,
     }
-    pairs = compare(items, **params)
+    if progress:
+        progress("read", len(items) + len(skips), len(items) + len(skips))
+    pairs = compare(items, progress=progress, **params)
     if encoder != "classic":
         from .embeddings import augment
 
@@ -275,6 +291,8 @@ def audit(
             "native",
         ):
             raise ValueError("Unknown encoder")
+        if progress:
+            progress("vision", len(items), None)
         pairs, vision = augment(
             root,
             items,

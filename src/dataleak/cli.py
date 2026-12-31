@@ -1,8 +1,15 @@
 import argparse
+import hashlib
 import json
+import sys
+import webbrowser
+from contextlib import ExitStack
 from importlib.resources import files
+from itertools import count
 from pathlib import Path
+from time import monotonic
 
+from . import __version__
 from .audit import audit
 
 
@@ -13,16 +20,37 @@ def render(data):
         files("dataleak")
         .joinpath("report.html")
         .read_text(encoding="utf-8")
+        .replace("__VERSION__", __version__)
+        .replace("__REPORT_ID__", hashlib.sha256(blob.encode()).hexdigest())
         .replace("__DATA__", blob)
     )
 
 
+def output_dir(requested):
+    if requested is not None:
+        return requested
+    for n in count(1):
+        dest = Path("reports") / ("audit" if n == 1 else f"audit-{n}")
+        if not dest.exists() and not dest.is_symlink():
+            return dest
+
+
+def check_output(out):
+    if out.exists() and not out.is_dir():
+        raise ValueError(f"Expected an output folder, got {out}")
+    for name in ("report.html", "findings.json"):
+        dest = out / name
+        if dest.exists() or dest.is_symlink():
+            raise ValueError(
+                f"Output already exists at {dest}. Choose a new --out directory."
+            )
+
+
 def write_report(data, out):
+    check_output(out)
     out.mkdir(parents=True, exist_ok=True)
     report = out / "report.html"
     results = out / "findings.json"
-    if any(p.exists() or p.is_symlink() for p in (report, results)):
-        raise ValueError("Output already exists. Choose a new --out directory.")
     compact = {
         **data,
         "images": [
@@ -31,19 +59,75 @@ def write_report(data, out):
     }
     compact.pop("previews", None)
     html = render(data)
-    with results.open("x", encoding="utf-8") as file:
-        json.dump(compact, file, indent=2, ensure_ascii=False)
-    with report.open("x", encoding="utf-8") as file:
-        file.write(html)
+    with ExitStack() as cleanup:
+        for path, content in [
+            (
+                results,
+                json.dumps(compact, indent=2, ensure_ascii=False, allow_nan=False),
+            ),
+            (report, html),
+        ]:
+            with path.open("x", encoding="utf8") as file:
+                cleanup.callback(path.unlink, missing_ok=True)
+                file.write(content)
+        cleanup.pop_all()
     return report
+
+
+def reporter(enabled):
+    last = {}
+
+    def update(stage, current=0, total=None):
+        if not enabled:
+            return
+        if stage in last and total != current and monotonic() - last[stage] < 0.5:
+            return
+        last[stage] = monotonic()
+        name = {
+            "read": "Reading images",
+            "compare": "Comparing across splits",
+            "vision": "Running vision checks",
+            "save": "Writing report",
+        }[stage]
+        suffix = f" {current:,}" if current else ""
+        if total:
+            suffix += f" / {total:,}"
+        print(name + suffix, file=sys.stderr, flush=True)
+
+    return update
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Audit train/val/test folders for image overlap."
+        description="Audit train/val/test folders for image overlap.",
+        epilog="Example: dataleak ./dataset --progress --open",
     )
-    parser.add_argument("root", type=Path)
-    parser.add_argument("--out", type=Path, default=Path("reports/audit"))
+    parser.add_argument(
+        "--version", action="version", version=f"DataLeak AI {__version__}"
+    )
+    parser.add_argument(
+        "root",
+        type=Path,
+        help="Parent folder containing at least two of train, val and test.",
+    )
+    parser.add_argument(
+        "--open", action="store_true", help="Open the local report after scanning."
+    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--progress",
+        action="store_true",
+        default=None,
+        help="Print scan progress on stderr (automatic in a terminal).",
+    )
+    group.add_argument(
+        "--quiet", action="store_false", dest="progress", help="Hide scan progress."
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        help="New output folder (default: reports/audit, audit-2, ...).",
+    )
     parser.add_argument("--radius", type=int, default=12)
     parser.add_argument("--min-corr", type=float, default=0.975)
     parser.add_argument(
@@ -85,7 +169,7 @@ def main():
             "native",
         ],
         default="classic",
-        help="Add trained encoders to classical checks. Both requires agreement. Fusion and local use the frozen v0.3 classifier. Local also checks crops. Hybrid adds RootSIFT. Adaptive scores multiscale candidates, adaptive-glue also uses LightGlue. Generalize uses the phase 5 scorer, generalize-angle adds four rotated views. Rectify adds affine and projective registration using learned and ratio matches. Retrieve expands the candidate pool with DINOv2 patch tokens, SuperPoint, DISK and a trained descriptor. Efficient ranks four branches and verifies geometry and embedded photos. Tiny adds fine-grained rotation search and photometric alignment. Priority flags ambiguous cropped matches without dropping them. Micro adds a learned small-window descriptor and rejects ambiguous matches. Robust retries missed colour-shifted crops and compares full-frame overlap. Joint ranks paired local descriptors and retries fine windows. Native retries tiny crops across the gallery and rejects ambiguous locations. Install the local extras and use --download on first use.",
+        help="Default: classic (no models). For photos use dinov2 or clip. For screenshots use efficient, for extreme crops use native. For these local modes install .[local] and use --download once.",
     )
     parser.add_argument(
         "--device", choices=["auto", "mps", "cpu", "cuda"], default="auto"
@@ -106,8 +190,17 @@ def main():
     parser.add_argument("--clip-min", type=float, default=0.98)
     args = parser.parse_args()
     try:
+        root = args.root.expanduser()
+        if not root.is_dir():
+            raise ValueError(f"Dataset folder not found: {root}")
+        out = output_dir(args.out.expanduser() if args.out else None)
+        check_output(out)
+        progress = reporter(
+            sys.stderr.isatty() if args.progress is None else args.progress
+        )
         data = audit(
-            args.root,
+            root,
+            progress=progress,
             encoder=args.encoder,
             device=args.device,
             model_dir=args.model_dir,
@@ -121,7 +214,8 @@ def main():
             mirror=not args.no_mirror,
             geometry=not args.no_geometry,
         )
-        report = write_report(data, args.out)
+        progress("save")
+        report = write_report(data, out)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     print(
@@ -145,6 +239,13 @@ def main():
         g = data["settings"]["geometry_branch"]
         print(f"RootSIFT: {g['tested']} checks, {g['added']} added, {g['seconds']} s")
     print(report.resolve())
+    if args.open:
+        try:
+            if webbrowser.open(report.resolve().as_uri()):
+                return
+        except (webbrowser.Error, OSError):
+            pass
+        print("Could not open the browser. Open the HTML file above.", file=sys.stderr)
 
 
 if __name__ == "__main__":

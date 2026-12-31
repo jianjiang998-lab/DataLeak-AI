@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dataleak-ai"
-version = "0.25.5b1"
+dynamic = ["version"]
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
@@ -30,6 +30,9 @@ Issues = "https://github.com/jianjiang998-lab/DataLeak-AI/issues"
 
 [project.scripts]
 dataleak = "dataleak.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "dataleak.__version__"}
 
 [tool.setuptools.package-data]
 dataleak = ["*.html","fusion.json","adaptive.json","generalize.json","correspondence.json","local_descriptor.npz","micro.npz","chroma.npz","joint.json","verifier.json","agreement.json","footprint.json","ranker.json","priority.json"]

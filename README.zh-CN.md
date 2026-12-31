@@ -1,6 +1,6 @@
 # DataLeak AI · 图片数据集泄漏检查
 
-[English](README.md) · [下载 Beta](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.25.5-beta) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 v0.26.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.26.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
 
 **训练集里的照片，有没有被裁剪、翻转后放进测试集？** DataLeak AI 在本机比较训练集、验证集和测试集，生成可逐对核验的离线报告。你可以放大匹配区域、标记误报，再导出复核结果。
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak "/path/to/dataset" --out reports/first
 ```
 
-Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.25.5b1-py3-none-any.whl`。
+Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.26.0-py3-none-any.whl`。
 
 把示例路径替换为数据集根目录。以下三个文件夹至少需要两个，可以保留类别子目录。
 
@@ -33,6 +33,12 @@ dataset/
 在 Mac 上，完成源码安装后可以双击 [扫描图片.command](扫描图片.command)，首次使用选「快速 · 传统查重」。如果系统限制启动脚本，使用上面的命令行即可。
 
 打开 `reports/first/report.html`，逐对确认或排除误报，关闭前导出判断。建议保留顺序为测试集、验证集、训练集。**扫描器不会移动或删除原图。** 每次使用新输出目录。HTML 含缩略图，`findings.json` 含相对文件名，请将私人数据的扫描报告留在本机。
+
+## 复核与续审
+
+运行 `dataleak "/path/to/dataset" --progress --open` 可以查看扫描阶段并在完成后打开报告。省略 `--out` 时，连续扫描会依次写入 `reports/audit`、`reports/audit-2` 等目录。指定已有报告路径会在扫描前提醒，旧结果保持不变。
+
+可按任一侧文件名或路径筛选。用左右方向键切换图片对，**Y** 确认同源，**N** 排除误报。点「撤销」可以退回上一次判断。关闭报告前导出 `review.json`，下次打开同一份 HTML，点击「导入判断」即可续审。导入会逐对核对，判断不会自动写入浏览器存储。
 
 ## 选择检测模式
 

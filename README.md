@@ -1,6 +1,6 @@
 # DataLeak AI
 
-[中文](README.zh-CN.md) · [Beta downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.25.5-beta) · [Experiments](docs/history.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.26.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
 
 **Find images that cross the train, validation and test splits of a dataset.** DataLeak AI runs locally and produces a reviewable HTML report. It detects exact duplicates, suggests visually similar pairs and can locate a small crop inside a larger photo.
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak /path/to/dataset --out reports/first
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.25.5b1-py3-none-any.whl`.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.26.0-py3-none-any.whl`.
 
 Point the scanner at the parent of at least two split directories. Nested class folders are supported.
 
@@ -31,6 +31,12 @@ dataset/
 ```
 
 Open `reports/first/report.html`. Review a pair, confirm or reject it and export the decisions before closing the tab. The proposed exclusions prefer keeping test images, then validation, then training. **The scanner never moves or deletes your originals.** Use a fresh output directory for each run. Keep reports private because the HTML embeds thumbnails and `findings.json` includes relative filenames.
+
+## Review a scan
+
+Run `dataleak /path/to/dataset --progress --open` to see scan stages and open the finished report. Without `--out`, consecutive scans use `reports/audit`, `reports/audit-2` and so on. An explicit output path never overwrites an earlier report.
+
+Search either filename or path. Use the arrow keys to move between pairs, **Y** to confirm a copy and **N** to reject it. Undo reverses the last change. Export `review.json` before closing, then import it into the same HTML file to resume. The report checks every pair before applying decisions. No decisions are stored in browser storage.
 
 ## Choose a mode
 

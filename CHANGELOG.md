@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.26.0
+
+- Resume a review by importing its exported JSON into the same report. Invalid or mismatched files leave all decisions intact.
+- Search paths on either side, undo decisions and use arrow keys, Y and N to review faster.
+- Show scan progress and the installed version. Add `--open` and `--quiet`. Repeated scans automatically use fresh default output folders.
+- Check explicit output collisions before loading the models. Handle interrupted writes and add offline browser tests for mobile and desktop widths.
+- The macOS launcher now starts with four common choices and keeps all research modes available under More.
+
 ## v0.25.5 Beta
 
 First public beta. The Python package version is `0.25.5b1`.

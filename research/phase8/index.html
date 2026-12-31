@@ -5,7 +5,7 @@
 @media(max-width:820px){.split,.list{grid-template-columns:1fr}.split{gap:12px}.card strong{font-size:24px}.trio{grid-template-columns:1fr}.card{padding:16px 18px;gap:2px}section{padding:17px}.hero{padding:22px 0}.hero .demo{width:100%;text-align:center}nav strong{font-size:17px}.links{gap:12px;font-size:13px}select{max-width:100%;font-size:14px}td,th{padding:8px 3px;font-size:12px}.scroll table{min-width:288px}.metric{font-size:24px}}
 </style>
 <main><nav><strong>DataLeak <span>AI</span></strong><div class="links"><a href="#speed">复扫性能</a><a href="#choose">模式选择</a><a href="#studies">实验记录</a></div></nav>
-<div class="hero"><div><div class="kicker">本地图片审查　/　V0.25.5</div><h1>找出跨数据集划分的图片副本</h1><p>比较训练、验证和测试集，在本地查看相似区域和几何证据。工具不会移动或删除原图。下列研究使用不同样本，点击卡片查看各自的对照实验。</p></div><a class="demo" href="demo.html">打开离线复核演示　↗</a></div>
+<div class="hero"><div><div class="kicker">本地图片审查　/　V0.26.0</div><h1>找出跨数据集划分的图片副本</h1><p>比较训练、验证和测试集，在本地查看相似区域和几何证据。工具不会移动或删除原图。下列研究使用不同样本，点击卡片查看各自的对照实验。</p></div><a class="demo" href="demo.html">打开离线复核演示　↗</a></div>
 <section><div class="row"><h2>极端裁剪的定位精度</h2><a href="localization.html">查看来源与位置对照 ↗</a></div><p>实际保留 0.10% 至 0.20% 面积。新场景模拟裁剪正确定位 19 → 41 / 120，错来源 3 → 2 对，同源错位 3 → 1 对。</p></section>
 <section><div class="row"><h2>仅保留 0.10% 至 0.50% 的面积</h2><a href="../research/PHASE20.md">极端裁剪复验 ↗</a></div><p>正确来源入围 131 → 145 / 180，最终找回 83 → 87，误报 0 → 0 对。</p></section>
 <section><div class="row"><h2>错切校正与极小裁剪</h2><a href="scale.html">切换实验组和候选数 ↗</a></div><p>在 1,000 张图库上，候选命中从 246 增至 263 / 288，最终找回从 189 增至 203，误报均为 3 对。候选量增加 12.9%。</p><a href="../research/PHASE19.md">查看误报和重复场景复查 ↗</a></section>
