@@ -1,6 +1,6 @@
 # DataLeak AI
 
-[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.28.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.29.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
 
 **Find images that cross the train, validation and test splits of a dataset.** DataLeak AI runs locally and produces a reviewable HTML report. It detects exact duplicates, suggests visually similar pairs and can locate a small crop inside a larger photo.
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak /path/to/dataset --lang en --out reports/first
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.28.0-py3-none-any.whl`.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.29.0-py3-none-any.whl`.
 
 Point the scanner at the parent of at least two split directories. Nested class folders are supported.
 
@@ -37,6 +37,16 @@ Open `reports/first/report.html`. Review a pair, confirm or reject it and export
 Choose `--lang en` for an English report or `--lang zh` for Chinese (default). Run `dataleak /path/to/dataset --lang en --progress --open` to see scan stages and open the finished report. Without `--out`, consecutive scans use `reports/audit`, `reports/audit-2` and so on. An explicit output path never overwrites an earlier report.
 
 Search either filename or path. Use the arrow keys to move between pairs, **Y** to confirm a copy and **N** to reject it. Undo reverses the last change. Export `review.json` before closing, then import it into the same HTML file to resume. The report checks every pair before applying decisions. No decisions are stored in browser storage.
+
+## Export results or check a build
+
+The **CSV** button exports just the visible pairs, including their current statuses. Use the full JSON export to resume. Both exports contain filenames. The CSV prefixes potentially formula-like cells with an apostrophe for spreadsheet use.
+
+```sh
+dataleak ./dataset --json --fail-on exact --fail-on-skipped
+```
+
+On success, stdout contains one JSON object with counts, report paths and `failed_checks`. Progress goes to stderr. The default is exit 0 for a completed scan. With the flags above, exact copies or unreadable files cause exit 1 **after** both reports are written. Use `--fail-on any` to flag every suggested match, including unconfirmed similarities. Invalid input or scan errors use exit 2. Keep build logs private if paths are sensitive.
 
 ## Choose a mode
 
@@ -58,6 +68,8 @@ dataleak /path/to/dataset --encoder native --download --out reports/crops
 ```
 
 The explicit `--download` flag allows missing model weights to be fetched into `.models/`. Later runs can omit it. Use `--device cpu`, `mps` or `cuda` to override automatic selection. On macOS the included [launcher](扫描图片.command) uses the project's `.venv` and already downloaded weights. See [all modes and cache settings](docs/history.md).
+
+The [local scoring study](research/PHASE29.md) compares two experimental classifiers outside the shipping scanner.
 
 ## What the beta detects
 

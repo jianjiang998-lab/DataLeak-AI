@@ -252,5 +252,7 @@
   "除固定阈值行外，模型阈值按各自开发集的 F1 选择。双模型交集要求两个分数都过线。分别校准一行按 DINOv2 / CLIP 顺序列出阈值，并保留传统方法的全部候选。": "Except for the fixed setting, thresholds maximize development F1. Agreement requires both scores to pass. Separate calibration lists DINOv2 then CLIP and includes all classic candidates. ",
   "扩展局部定位": "Extended localization",
   "第二轮补查": "Second-pass matches",
-  "第二轮补查命中。请放大检查边界和重复纹理。": "Second-pass match. Zoom in to check edges and repeated textures."
+  "第二轮补查命中。请放大检查边界和重复纹理。": "Second-pass match. Zoom in to check edges and repeated textures.",
+  "导出当前筛选结果为表格": "Export visible pairs to a spreadsheet",
+  "已请求导出筛选结果。继续复核请另存完整 JSON 清单。": "Downloading visible pairs. Export the full JSON review separately to resume later."
 }

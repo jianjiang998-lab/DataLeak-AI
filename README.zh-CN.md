@@ -1,6 +1,6 @@
 # DataLeak AI · 图片数据集泄漏检查
 
-[English](README.md) · [下载 v0.28.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.28.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 v0.29.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.29.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
 
 **训练集里的照片，有没有被裁剪、翻转后放进测试集？** DataLeak AI 在本机比较训练集、验证集和测试集，生成可逐对核验的离线报告。你可以放大匹配区域、标记误报，再导出复核结果。
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak "/path/to/dataset" --out reports/first
 ```
 
-Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.28.0-py3-none-any.whl`。
+Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.29.0-py3-none-any.whl`。
 
 把示例路径替换为数据集根目录。以下三个文件夹至少需要两个，可以保留类别子目录。
 
@@ -39,6 +39,16 @@ dataset/
 运行 `dataleak "/path/to/dataset" --progress --open` 可以查看扫描阶段并在完成后打开报告。省略 `--out` 时，连续扫描会依次写入 `reports/audit`、`reports/audit-2` 等目录。指定已有报告路径会在扫描前提醒，旧结果保持不变。
 
 可按任一侧文件名或路径筛选。用左右方向键切换图片对，**Y** 确认同源，**N** 排除误报。点「撤销」可以退回上一次判断。关闭报告前导出 `review.json`，下次打开同一份 HTML，点击「导入判断」即可续审。导入会逐对核对，判断不会自动写入浏览器存储。
+
+## 导出表格和自动检查
+
+报告里的 **CSV** 只导出当前筛选结果及复核状态。若要稍后继续复核，请使用完整 JSON 导出。两种文件都含路径，请妥善保管。CSV 对可能被表格软件识别为公式的值加单引号前缀。
+
+```sh
+dataleak ./dataset --json --fail-on exact --fail-on-skipped
+```
+
+扫描完成后，标准输出给出一条 JSON 摘要，包含各项数量、报告路径和 `failed_checks`，进度写入标准错误。默认扫描完成返回 0。上例在发现完全相同的文件或有文件读取失败时，先保存两份报告再返回 1。改用 `--fail-on any` 会把待人工复核的匹配也计入。参数或扫描出错时返回 2。
 
 ## 选择检测模式
 
@@ -60,6 +70,8 @@ dataleak "/path/to/dataset" --encoder native --download --out reports/crops
 ```
 
 `--download` 允许下载缺失权重到 `.models/`，准备好后可以去掉该参数离线使用。Mac 启动器使用项目的 `.venv` 和已有权重。可用 `--device cpu`、`mps` 或 `cuda` 指定设备。[更多模式与缓存配置](docs/history.zh-CN.md)
+
+[局部评分研究](research/PHASE29.md)对照了两种实验模型，目前仅供研究回放。
 
 ## Beta 实测
 

@@ -139,6 +139,21 @@ def main():
     parser.add_argument(
         "--open", action="store_true", help="Open the local report after scanning."
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print one JSON summary to stdout. Progress stays on stderr.",
+    )
+    parser.add_argument(
+        "--fail-on",
+        choices=("exact", "any"),
+        help="After writing the report, exit 1 on exact copies or on any match.",
+    )
+    parser.add_argument(
+        "--fail-on-skipped",
+        action="store_true",
+        help="After writing the report, exit 1 if any file could not be read.",
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(
         "--progress",
@@ -219,34 +234,67 @@ def main():
         report = write_report(data, out, args.lang)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
-    print(
-        f"{len(data['images'])} images | {len(data['pairs'])} pairs | {len(data['skipped'])} skipped"
-    )
-    if "cache" in data["settings"]:
-        stats = data["settings"]["cache"]
+    exact = sum(pair["kind"] == "exact" for pair in data["pairs"])
+    reasons = []
+    if args.fail_on == "exact" and exact:
+        reasons.append("exact")
+    if args.fail_on == "any" and data["pairs"]:
+        reasons.append("any")
+    if args.fail_on_skipped and data["skipped"]:
+        reasons.append("skipped")
+    if args.json:
+        summary = {
+            "schema": 1,
+            "version": __version__,
+            "encoder": args.encoder,
+            "images": len(data["images"]),
+            "pairs": len(data["pairs"]),
+            "exact": exact,
+            "pending": len(data["pairs"]) - exact,
+            "skipped": len(data["skipped"]),
+            "report": str(report.resolve()),
+            "findings": str((out / "findings.json").resolve()),
+            "failed_checks": reasons,
+        }
+        print(json.dumps(summary, allow_nan=False))
+    else:
         print(
-            f"Cache: {stats['reused_queries']} queries reused, {stats['new_queries']} recomputed, {stats['encoded_images']} images encoded, {stats['loaded_features']} features loaded"
+            f"{len(data['images'])} images | {len(data['pairs'])} pairs | {len(data['skipped'])} skipped"
         )
-    for key, stats in data["settings"].get("encoders", {}).items():
-        print(
-            f"{key} ({stats['device']}): {stats['images_s']} images/s, {stats['extract_s']} s extraction"
-        )
-    if "local" in data["settings"]:
-        loc = data["settings"]["local"]
-        print(
-            f"Local matching: {loc['tested']} candidates, {loc['added']} added, {loc['seconds']} s"
-        )
-    if "geometry_branch" in data["settings"]:
-        g = data["settings"]["geometry_branch"]
-        print(f"RootSIFT: {g['tested']} checks, {g['added']} added, {g['seconds']} s")
-    print(report.resolve())
+        if "cache" in data["settings"]:
+            stats = data["settings"]["cache"]
+            print(
+                f"Cache: {stats['reused_queries']} queries reused, {stats['new_queries']} recomputed, {stats['encoded_images']} images encoded, {stats['loaded_features']} features loaded"
+            )
+        for key, stats in data["settings"].get("encoders", {}).items():
+            print(
+                f"{key} ({stats['device']}): {stats['images_s']} images/s, {stats['extract_s']} s extraction"
+            )
+        if "local" in data["settings"]:
+            loc = data["settings"]["local"]
+            print(
+                f"Local matching: {loc['tested']} candidates, {loc['added']} added, {loc['seconds']} s"
+            )
+        if "geometry_branch" in data["settings"]:
+            g = data["settings"]["geometry_branch"]
+            print(
+                f"RootSIFT: {g['tested']} checks, {g['added']} added, {g['seconds']} s"
+            )
+        print(report.resolve())
     if args.open:
         try:
-            if webbrowser.open(report.resolve().as_uri()):
-                return
+            opened = webbrowser.open(report.resolve().as_uri())
         except (webbrowser.Error, OSError):
-            pass
-        print("Could not open the browser. Open the HTML file above.", file=sys.stderr)
+            opened = False
+        if not opened:
+            print(
+                "Could not open the browser. Open the HTML report manually.",
+                file=sys.stderr,
+            )
+    if reasons:
+        if not args.json:
+            print("Scan checks failed: " + ", ".join(reasons), file=sys.stderr)
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

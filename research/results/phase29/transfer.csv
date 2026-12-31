@@ -1,0 +1,13 @@
+panel,model,threshold,windows,positive,ap,added,localized,wrong,misplaced
+scenes,linear,0,1153,36,0.971687,6,5,1,0
+scenes,linear,1,1153,36,0.971687,5,5,0,0
+scenes,linear,2,1153,36,0.971687,3,3,0,0
+scenes,mlp,0,1153,36,0.971569,6,5,1,0
+scenes,mlp,1,1153,36,0.971569,6,5,1,0
+scenes,mlp,2,1153,36,0.971569,4,4,0,0
+coco,linear,0,1533,28,0.980679,0,0,0,0
+coco,linear,1,1533,28,0.980679,0,0,0,0
+coco,linear,2,1533,28,0.980679,0,0,0,0
+coco,mlp,0,1533,28,0.948958,0,0,0,0
+coco,mlp,1,1533,28,0.948958,0,0,0,0
+coco,mlp,2,1533,28,0.948958,0,0,0,0

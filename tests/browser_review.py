@@ -1,5 +1,7 @@
 """Run with python tests/browser_review.py after installing Playwright and Chrome."""
 
+import csv
+import io
 import json
 from pathlib import Path
 
@@ -20,9 +22,21 @@ def verify(page):
     page.select_option("#filter", "all")
     page.locator("#query").fill("missing file")
     assert not page.locator(".item").count()
+    assert page.locator("#csv").is_disabled()
     page.locator("#query").fill("")
     page.select_option("#filter", "pending")
     page.locator("[data-set=no]").click()
+    page.select_option("#filter", "no")
+    with page.expect_download() as csv_download:
+        page.locator("#csv").click()
+    assert page.evaluate("dirty")
+    csv_data = csv_download.value.path().read_bytes()
+    assert csv_data.startswith(bytes.fromhex("efbbbf"))
+    rows = list(csv.DictReader(io.StringIO(csv_data.decode("utf-8-sig"))))
+    assert len(rows) == 1 and rows[0]["status"] == "no"
+    assert rows[0]["suggest_exclude_left"] == "0"
+    assert page.evaluate("csvCell", "=SUM(1,2)") == '"\'=SUM(1,2)"'
+    assert page.evaluate("csvCell", '中文, "x"') == '"中文, ""x"""'
     with page.expect_download() as download:
         page.locator("#save").click()
     saved = json.loads(download.value.path().read_text(encoding="utf8"))

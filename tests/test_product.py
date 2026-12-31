@@ -104,3 +104,42 @@ def test_demo_in_sync(lang):
     demo = (docs / "demo.html").read_text(encoding="utf8")
     data = json.loads(demo.split('id="data">')[1].split("</script>")[0])
     assert cli.render(data, lang) == (docs / path).read_text(encoding="utf8")
+
+
+@pytest.mark.parametrize("rule", ["exact", "any", None])
+def test_machine_summary_and_exit(photos, monkeypatch, capsys, rule):
+    monkeypatch.chdir(photos)
+    args = ["dataleak", ".", "--json", "--progress", "--open"]
+    monkeypatch.setattr(cli.webbrowser, "open", lambda url: True)
+    if rule:
+        args.extend(["--fail-on", rule])
+    monkeypatch.setattr(sys, "argv", args)
+    if rule:
+        with pytest.raises(SystemExit) as exc:
+            cli.main()
+        assert exc.value.code == 1
+    else:
+        cli.main()
+    output = capsys.readouterr()
+    result = json.loads(output.out)
+    assert result["images"] == result["pairs"] == result["exact"] == 3
+    assert result["pending"] == result["skipped"] == 0
+    assert result["failed_checks"] == ([rule] if rule else [])
+    assert Path(result["report"]).is_file() and Path(result["findings"]).is_file()
+    assert "Reading images" in output.err
+
+
+def test_skipped_and_combined_failure(photos, monkeypatch, capsys):
+    (photos / "val" / "damaged.png").write_bytes(b"not an image")
+    monkeypatch.chdir(photos)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["dataleak", ".", "--json", "--fail-on", "any", "--fail-on-skipped"],
+    )
+    with pytest.raises(SystemExit) as exc:
+        cli.main()
+    result = json.loads(capsys.readouterr().out)
+    assert exc.value.code == 1
+    assert result["failed_checks"] == ["any", "skipped"] and result["skipped"] == 1
+    assert Path(result["report"]).is_file()

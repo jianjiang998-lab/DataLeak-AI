@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.29.0
+
+- Export a filtered review as CSV, keeping JSON as the complete resumable export.
+- Add machine-readable CLI summaries and optional exit checks for duplicates, review pairs and unreadable inputs. Reports remain available after a check fails.
+- Train and compare two experimental scoring models on 5,996 crop windows. Keep the new models outside the scanner while evaluating transfer.
+
 ## v0.28.0
 
 - Add optional `--encoder extended` and a matching macOS launcher entry. Reuse thumbnail scores to verify up to two extra sources only after the existing supplemental search fails.
