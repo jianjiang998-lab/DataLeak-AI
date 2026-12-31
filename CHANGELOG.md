@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.30.0
+
+- Add a standalone bilingual Apple Silicon desktop preview for macOS 14+. Scan a folder locally and open a private report without installing Python. The app uses an ad hoc signature and is not notarized.
+- Add `--encoder exact` for cross-split byte duplicates in up to 100,000 files. Generate thumbnails only for matches. Near-copy and neural modes retain their existing limits.
+- Verify all 100 seeded copies among 100,000 tiny synthetic PNGs on the command line and in the packaged engine.
+
 ## v0.29.0
 
 - Export a filtered review as CSV, keeping JSON as the complete resumable export.

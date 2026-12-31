@@ -185,7 +185,7 @@ def main():
         "--encoder",
         choices=ENCODERS,
         default="classic",
-        help="Default: classic (no models). For photos use dinov2 or clip. For screenshots use efficient, for extreme crops use native or extended (two additional candidates). For these local modes install .[local] and use --download once.",
+        help="Default: classic (no models). Use exact for identical files up to 100,000 images. For photos use dinov2 or clip. For screenshots use efficient, for extreme crops use native or extended (two additional candidates). For these local modes install .[local] and use --download once.",
     )
     parser.add_argument(
         "--device", choices=["auto", "mps", "cpu", "cuda"], default="auto"

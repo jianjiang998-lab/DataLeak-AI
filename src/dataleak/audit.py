@@ -20,6 +20,7 @@ from .modes import CACHE_MODES, CROP_MODES, DENSE_MODES, ENCODERS
 SPLITS = ("train", "val", "test")
 EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 MAX_IMAGES = 10000
+MAX_EXACT = 100000
 MAX_PAIRS = 5000
 
 
@@ -67,11 +68,16 @@ def features(image):
     return bits, pixels
 
 
-def read(path, root, split):
+def file_digest(path):
     digest = hashlib.sha256()
     with path.open("rb") as file:
         for block in iter(lambda: file.read(1 << 20), b""):
             digest.update(block)
+    return digest.hexdigest()
+
+
+def read(path, root, split):
+    checksum = file_digest(path)
     with warnings.catch_warnings(), Image.open(path) as original:
         warnings.simplefilter("error", Image.DecompressionBombWarning)
         if original.width * original.height > 40_000_000:
@@ -85,7 +91,7 @@ def read(path, root, split):
     return Sample(
         path.relative_to(root).as_posix(),
         split,
-        digest.hexdigest(),
+        checksum,
         bits,
         pixels,
         base64.b64encode(buffer.getvalue()).decode(),
@@ -93,9 +99,81 @@ def read(path, root, split):
     )
 
 
-def collect(root, limit=None, *, progress=None):
+@dataclass(slots=True)
+class ExactSample:
+    path: str
+    split: str
+    digest: str
+    size: tuple[int, int]
+    thumb: str = ""
+
+
+def read_exact(path, root, split):
+    # Validate image content once. Delay thumbnail generation until a digest matches.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(path) as image:
+            if image.width * image.height > 40_000_000:
+                raise ValueError("Over 40 megapixels")
+            image.load()
+            size = (
+                image.size[::-1]
+                if image.getexif().get(274) in (5, 6, 7, 8)
+                else image.size
+            )
+    return ExactSample(
+        path.relative_to(root).as_posix(), split, file_digest(path), size
+    )
+
+
+def exact_pairs(root, samples, progress=None):
+    # Separate split buckets avoid quadratic work on same-split repetitions.
+    seen = {}
+    pairs = []
+    linked = set()
+    for j, sample in enumerate(samples):
+        group = seen.setdefault(sample.digest, {})
+        for split, indices in group.items():
+            if split == sample.split:
+                continue
+            if len(pairs) + len(indices) > MAX_PAIRS:
+                raise ValueError(f"Over {MAX_PAIRS:,} matches. Reduce the input size.")
+            for i in indices:
+                pairs.append(
+                    {
+                        "a": i,
+                        "b": j,
+                        "kind": "exact",
+                        "side": "left",
+                        "distance": 0,
+                        "corr": 1.0,
+                    }
+                )
+                linked.update((i, j))
+        group.setdefault(sample.split, []).append(j)
+        if progress and (j + 1 == len(samples) or j % 1000 == 0):
+            progress("compare", j + 1, len(samples))
+    del seen
+    for i in sorted(linked):
+        item = samples[i]
+        path = Path(root) / item.path
+        if path.is_symlink() or file_digest(path) != item.digest:
+            raise ValueError(
+                f"Image changed during scan: {item.path}. Run the scan again."
+            )
+        with Image.open(path) as source:
+            image = ImageOps.exif_transpose(source).convert("RGB")
+            image.thumbnail((220, 220))
+            buffer = io.BytesIO()
+            image.save(buffer, format="JPEG", quality=84)
+            item.thumb = base64.b64encode(buffer.getvalue()).decode()
+    return pairs
+
+
+def collect(root, limit=None, *, progress=None, exact=False):
     limit = MAX_IMAGES if limit is None else limit
     samples, skipped = [], []
+    reader = read_exact if exact else read
     for split in SPLITS:
         folder = root / split
         if not folder.is_dir() or folder.is_symlink():
@@ -112,7 +190,7 @@ def collect(root, limit=None, *, progress=None):
                     f"Audit limited to {limit:,} images. Use a smaller subset."
                 )
             try:
-                samples.append(read(path, root, split))
+                samples.append(reader(path, root, split))
             except (
                 OSError,
                 ValueError,
@@ -223,7 +301,8 @@ def audit(
         progress("read", 0, None)
     items, skips = collect(
         Path(root),
-        12000 if encoder in DENSE_MODES else None,
+        MAX_EXACT if encoder == "exact" else 12000 if encoder in DENSE_MODES else None,
+        exact=encoder == "exact",
         progress=progress,
     )
     params = {
@@ -235,8 +314,12 @@ def audit(
     }
     if progress:
         progress("read", len(items) + len(skips), len(items) + len(skips))
-    pairs = compare(items, progress=progress, **params)
-    if encoder != "classic":
+    if encoder == "exact":
+        params = {}
+        pairs = exact_pairs(root, items, progress)
+    else:
+        pairs = compare(items, progress=progress, **params)
+    if encoder not in ("classic", "exact"):
         from .embeddings import augment
 
         if encoder not in ENCODERS:

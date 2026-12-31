@@ -254,5 +254,6 @@
   "第二轮补查": "Second-pass matches",
   "第二轮补查命中。请放大检查边界和重复纹理。": "Second-pass match. Zoom in to check edges and repeated textures.",
   "导出当前筛选结果为表格": "Export visible pairs to a spreadsheet",
-  "已请求导出筛选结果。继续复核请另存完整 JSON 清单。": "Downloading visible pairs. Export the full JSON review separately to resume later."
+  "已请求导出筛选结果。继续复核请另存完整 JSON 清单。": "Downloading visible pairs. Export the full JSON review separately to resume later.",
+  "　/　仅完全相同的文件": "　/　Identical files only"
 }

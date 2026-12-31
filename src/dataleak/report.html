@@ -127,6 +127,7 @@ const names={embedding:'视觉模型新增',exact:'文件内容一致',similar:'
 let selected=Math.max(0, P.findIndex(p=>p.kind==='rotate_cw'||p.kind==='rotate_ccw'));
 if(!D.study)selected=Math.max(0,P.findIndex(p=>p.kind==='embedding'));
 $('subtitle').textContent=D.name+'　 /　'+['train','val','test'].map(s=>[s,I.filter(i=>i.split===s).length]).filter(v=>v[1]).map(v=>v.join(' · ')).join('　　 ')+(D.study?'　 /　演示数据':'');
+if(D.settings.encoder==='exact')$('subtitle').textContent+='　/　仅完全相同的文件';
 const modelNames={dinov2:'DINOv2',clip:'CLIP'};
 const modelStats=Object.entries(D.settings.encoders||{});
 if(modelStats.length){

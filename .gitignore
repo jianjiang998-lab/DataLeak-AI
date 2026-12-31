@@ -39,3 +39,4 @@ review.json
 /outputs/
 .coverage
 htmlcov/
+.desktop-env/

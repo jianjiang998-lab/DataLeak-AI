@@ -54,7 +54,7 @@ td:first-child,th:first-child{text-align:left}.study:not(#visionStudy) tr:last-c
 select{max-width:100%}.study .card{min-width:0;overflow:auto}.actions{flex-wrap:wrap}
 @media(max-width:640px){.tabs{gap:9px}.tabs button{padding:8px 0}nav small{letter-spacing:0}.metrics div{overflow-wrap:anywhere}}
 </style>
-<header><nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5"><rect x="3" y="3" width="19" height="19" rx="5" stroke="#58e3c3"/><rect x="10" y="10" width="19" height="19" rx="5" stroke="#fff"/></svg><div>DataLeak <span>AI</span></div></div><small><i></i>本地离线报告　 /　 v0.29.0</small></nav></header>
+<header><nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5"><rect x="3" y="3" width="19" height="19" rx="5" stroke="#58e3c3"/><rect x="10" y="10" width="19" height="19" rx="5" stroke="#fff"/></svg><div>DataLeak <span>AI</span></div></div><small><i></i>本地离线报告　 /　 v0.30.0</small></nav></header>
 <main>
 <div class="row"><div><h1>跨集合图片审查</h1><p class="muted" id="subtitle"></p></div><div class="tools"><input id="file" type="file" accept=".json,application/json" hidden><button id="csv" title="导出当前筛选结果为表格">CSV</button><button id="load">导入判断</button><button class="primary" id="save">导出复核清单</button></div></div>
 <p id="feedback" role="status" aria-live="polite"></p>
@@ -127,6 +127,7 @@ const names={embedding:'视觉模型新增',exact:'文件内容一致',similar:'
 let selected=Math.max(0, P.findIndex(p=>p.kind==='rotate_cw'||p.kind==='rotate_ccw'));
 if(!D.study)selected=Math.max(0,P.findIndex(p=>p.kind==='embedding'));
 $('subtitle').textContent=D.name+'　 /　'+['train','val','test'].map(s=>[s,I.filter(i=>i.split===s).length]).filter(v=>v[1]).map(v=>v.join(' · ')).join('　　 ')+(D.study?'　 /　演示数据':'');
+if(D.settings.encoder==='exact')$('subtitle').textContent+='　/　仅完全相同的文件';
 const modelNames={dinov2:'DINOv2',clip:'CLIP'};
 const modelStats=Object.entries(D.settings.encoders||{});
 if(modelStats.length){

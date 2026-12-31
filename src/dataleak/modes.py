@@ -17,6 +17,7 @@ CACHE_MODES = ("efficient", *CROP_MODES)
 DENSE_MODES = ("retrieve", *CACHE_MODES)
 ENCODERS = (
     "classic",
+    "exact",
     "dinov2",
     "clip",
     "both",

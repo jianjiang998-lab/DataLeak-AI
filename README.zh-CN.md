@@ -1,12 +1,16 @@
 # DataLeak AI · 图片数据集泄漏检查
 
-[English](README.md) · [下载 v0.29.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.29.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 v0.30.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.30.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
 
 **训练集里的照片，有没有被裁剪、翻转后放进测试集？** DataLeak AI 在本机比较训练集、验证集和测试集，生成可逐对核验的离线报告。你可以放大匹配区域、标记误报，再导出复核结果。
 
 ![手写数字旋转副本的离线复核界面](docs/preview.png)
 
 **[在线复核 24 对示例](https://jianjiang998-lab.github.io/DataLeak-AI/demo.html)**，也可以在 [演示首页](https://jianjiang998-lab.github.io/DataLeak-AI/#zh) 切换语言。默认生成中文报告，添加 `--lang en` 可生成英文报告。离线体验时可以单独下载 Release 中的 HTML，或下载并解压源码包，用浏览器打开 [docs/demo.html](docs/demo.html)。在[实验总览](docs/index.html)中可以查看不同数据集的对照和局部定位结果。
+
+## Apple Silicon 桌面预览版
+
+[下载 Mac 应用](https://github.com/jianjiang998-lab/DataLeak-AI/releases/download/v0.30.0/DataLeak-AI-v0.30.0-macOS-arm64.zip)，适用于 macOS 14 及以上。解压后选择或拖入数据集文件夹，支持基础查重和仅完全相同两种模式，无需安装 Python。应用使用本地签名，**未经 Apple 公证**，系统可能阻止打开。如遇限制，可[本地构建](desktop/macos/README.md)或使用下方命令行。报告在应用的“报告文件夹”中，包含路径和缩略图。
 
 ## 第一次扫描
 
@@ -19,7 +23,7 @@ python -m pip install .
 dataleak "/path/to/dataset" --out reports/first
 ```
 
-Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.29.0-py3-none-any.whl`。
+Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.30.0-py3-none-any.whl`。
 
 把示例路径替换为数据集根目录。以下三个文件夹至少需要两个，可以保留类别子目录。
 
@@ -55,6 +59,7 @@ dataleak ./dataset --json --fail-on exact --fail-on-skipped
 | 使用场景 | 模式 | 需要准备 |
 |---|---|---|
 | 完全相同、镜像、轻微旋转、近似副本 | `classic`，默认 | 基础安装，无需模型 |
+| 仅检查字节完全相同的文件，最多 100,000 张 | `exact` | 基础安装，无需模型 |
 | 照片相似度 | `dinov2`、`clip`、`both` | vision 依赖与对应权重 |
 | 截图及局部几何核验 | `efficient` | local 依赖与 DINOv2 |
 | 极小裁剪和局部定位 | `native`，实验性 | local 依赖与 DINOv2，耗时较长 |
@@ -84,7 +89,7 @@ dataleak "/path/to/dataset" --encoder native --download --out reports/crops
 
 查询来自真实场景原图上的模拟裁剪。最小面积档 0.10% 至 0.13% 仅定位正确 7/40。未检出匹配仍可能存在泄漏，建议人工核验所有命中。[方法与限制](research/PHASE25.md) · [逐对结果](research/results/phase25/scenes/pairs.csv) · [多尺度消融](research/PHASE27.md)
 
-支持 JPEG、PNG、WebP、BMP、TIFF，读取首帧。跳过超过 4000 万像素的图片。基础模式最多 10,000 张，native 最多 12,000 张，最多输出 5,000 对。
+支持 JPEG、PNG、WebP、BMP、TIFF，读取首帧。跳过超过 4000 万像素的图片。基础模式最多 10,000 张，native 最多 12,000 张，最多输出 5,000 对。[十万张测试](research/PHASE30.md)使用小尺寸合成 PNG，仅适用于 `--encoder exact`。
 
 ## 开发与来源
 
