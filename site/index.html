@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Check train, validation and test folders for images that appear in more than one split. Review matches locally.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>DataLeak AI · Image split review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1100px,90%);font:16px/1.65 system-ui,sans-serif;background:#f5f7f9;color:#142638}
+nav,footer,.buttons,.brand{display:flex;align-items:center;gap:13px;flex-wrap:wrap}nav,footer{justify-content:space-between;padding:24px 0}
+a{color:inherit;text-underline-offset:4px}.brand{font-weight:840;font-size:21px;letter-spacing:-.8px;gap:6px}
+.logo{width:19px;height:19px;border:2px solid;border-radius:5px;box-shadow:-5px -5px 0 -2px #f5f7f9,-5px -5px #068978;margin:4px 6px 0}
+em{font-style:normal;color:#007464}button,.cta{display:inline-block;font:inherit;font-weight:640;font-size:15px;padding:11px 17px;border:1px solid #bdcad2;background:white;color:inherit;border-radius:9px;text-decoration:none;cursor:pointer}
+button{padding:6px 12px}button:hover,.cta:hover{box-shadow:0 3px 10px #172e451c;border-color:#08766b}
+.primary{background:#00695c;color:white;border-color:transparent}.primary:hover{background:#064c47}
+main{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:6%;padding:8vh 0}
+h1{font-size:clamp(38px,5vw,65px);line-height:1.08;letter-spacing:-.055em;margin:16px 0 24px;text-wrap:balance}
+:lang(zh) h1{letter-spacing:-.02em;line-height:1.2}p{max-width:52ch;color:#495c6e;margin:14px 0 25px;font-size:18px}
+small,footer{font-size:14px;color:#526577}small{display:block;margin-top:14px}
+figure{margin:0;padding:6%;border-radius:20px;background:#132637;color:white;box-shadow:0 18px 40px #1224341f}
+figcaption,.pair{display:flex;justify-content:space-between;align-items:center;gap:12px}
+figcaption{font:13px ui-monospace,monospace;color:#b5c7d6}figcaption b{color:#65efd3}
+.pair{margin:24px 0}.pair div{flex:1;font:13px ui-monospace,monospace}.pair svg{display:block;width:100%;border-radius:9px;margin-bottom:10px;background:#20394e}
+section{border-top:1px solid #d2dce3;border-bottom:1px solid #d2dce3;padding:30px 0;display:grid;grid-template-columns:1fr 1fr;gap:4%;align-items:center}section p{font-size:16px;margin:6px 0}h2{font-size:22px;margin:0}
+pre{overflow:auto;min-width:0;background:#e4ecf0;padding:18px;border-radius:10px;font:14px/1.8 ui-monospace,monospace}
+:lang(en) [data-zh],:lang(zh) [data-en]{display:none}
+@media(max-width:790px){main,section{grid-template-columns:1fr;gap:24px;padding:30px 0}figure{max-width:480px}main p{font-size:16px}.brand{font-size:17px}nav{padding:18px 0}pre{margin:0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+<nav><div class="brand"><i class="logo"></i>DataLeak <em>AI</em></div><div class="buttons"><a href="https://github.com/jianjiang998-lab/DataLeak-AI">GitHub</a><button id="lang">中文</button></div></nav>
+<main>
+<div>
+<strong>TRAIN　/　VAL　/　TEST</strong>
+<div data-en><h1>Did this image make it into <em>both sets?</em></h1>
+<p>Find copies, flipped images and crops across dataset splits. Check the evidence before deciding which images to keep.</p>
+<div class="buttons"><a class="cta primary" href="demo.en.html">Review 24 demo pairs →</a><a class="cta" href="https://github.com/jianjiang998-lab/DataLeak-AI/releases/latest">Download</a></div>
+<small>The demo uses public samples. Scan your own photos locally.</small></div>
+<div data-zh><h1>这张训练图片，也进了<em>测试集吗？</em></h1>
+<p>找出跨集合的重复、翻转和裁剪图片。逐对检查匹配证据，再决定保留哪些样本。</p>
+<div class="buttons"><a class="cta primary" href="demo.html">复核 24 对示例 →</a><a class="cta" href="https://github.com/jianjiang998-lab/DataLeak-AI/releases/latest">下载工具</a></div>
+<small>演示使用公开样例。自己的照片在本机扫描。</small></div>
+</div>
+<figure>
+<figcaption><span data-en>Crop illustration</span><span data-zh>裁剪匹配示意</span><b>01 / 02</b></figcaption>
+<div class="pair">
+<div><svg viewBox="0 0 160 160" aria-hidden="true"><defs><g id="scene">
+<path fill="#a4c6db" d="M0 0H160V160H0Z"/><circle cx="99" cy="47" r="19" fill="#ffe1ac"/>
+<path fill="#7297a4" d="M0 90L40 44 84 88 116 70 160 94V160H0Z"/>
+<path fill="#416979" d="M0 124L64 71 98 99 146 50 160 68V160H0Z"/>
+<path fill="#213f4e" d="M0 118Q72 149 160 87V160H0Z"/>
+<path fill="#193544" d="M47 82L29 117H65L47 82M119 93L106 119H132Z"/>
+</g></defs><use href="#scene"/><path fill="none" stroke="#4dffda" stroke-width="3" d="M49 18H133V102H49Z"/></svg>train / 018</div>
+<div><svg viewBox="49 18 84 84" aria-hidden="true"><use href="#scene"/></svg>test / 042</div>
+</div>
+<figcaption><span data-en>Estimated source area</span><span data-zh>推测的来源区域</span><b>27.6%</b></figcaption>
+</figure>
+</main>
+<section><div><h2 data-en>Run a local scan</h2><h2 data-zh>在本机运行</h2>
+<p data-en>Install the downloaded wheel in a Python 3.12 environment. Point the scanner to the parent folder of your splits. The default mode needs no model download.</p>
+<p data-zh>在 Python 3.12 环境安装下载的 wheel，把路径换成各集合的上级目录。默认模式无需下载模型。</p></div>
+<pre data-en>python -m pip install ./dataleak_ai-*.whl
+dataleak ./dataset --lang en --open</pre>
+<pre data-zh>python -m pip install ./dataleak_ai-*.whl
+dataleak ./dataset --open</pre></section>
+<footer><span>DataLeak AI · MIT</span><a data-en href="https://github.com/jianjiang998-lab/DataLeak-AI#scan-a-dataset">Installation guide ↗</a><a data-zh href="https://github.com/jianjiang998-lab/DataLeak-AI/blob/main/README.zh-CN.md">中文使用指南 ↗</a></footer>
+<script>
+const button=document.getElementById('lang');
+function setLanguage(zh){
+ document.documentElement.lang=zh?'zh-CN':'en';
+ document.title=zh?'DataLeak AI · 图片数据集审查':'DataLeak AI · Image split review';
+ button.textContent=zh?'English':'中文';
+}
+button.onclick=()=>setLanguage(document.documentElement.lang==='en');
+setLanguage(location.hash==='#zh'||(location.hash!=='#en'&&navigator.language.startsWith('zh')));
+</script></html>

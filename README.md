@@ -1,12 +1,12 @@
 # DataLeak AI
 
-[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.26.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.27.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
 
 **Find images that cross the train, validation and test splits of a dataset.** DataLeak AI runs locally and produces a reviewable HTML report. It detects exact duplicates, suggests visually similar pairs and can locate a small crop inside a larger photo.
 
 ![Offline review of a rotated digit and its source](docs/preview.png)
 
-**Try it without installing Python.** Download the source archive, extract it and open [docs/demo.html](docs/demo.html) in a browser. The interactive reports use Chinese labels. The [research index](docs/index.html) includes the crop benchmarks.
+**[Try the English demo](https://jianjiang998-lab.github.io/DataLeak-AI/demo.en.html)** or [use Chinese](https://jianjiang998-lab.github.io/DataLeak-AI/demo.html). Review 24 sample pairs without installing Python. For offline use, download the standalone demo HTML from Releases. The [research index](docs/index.html) includes the crop benchmarks.
 
 ## Scan a dataset
 
@@ -16,10 +16,10 @@ Use Python 3.12 for the tested setup. From the extracted source directory, run t
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install .
-dataleak /path/to/dataset --out reports/first
+dataleak /path/to/dataset --lang en --out reports/first
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.26.0-py3-none-any.whl`.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.27.0-py3-none-any.whl`.
 
 Point the scanner at the parent of at least two split directories. Nested class folders are supported.
 
@@ -34,7 +34,7 @@ Open `reports/first/report.html`. Review a pair, confirm or reject it and export
 
 ## Review a scan
 
-Run `dataleak /path/to/dataset --progress --open` to see scan stages and open the finished report. Without `--out`, consecutive scans use `reports/audit`, `reports/audit-2` and so on. An explicit output path never overwrites an earlier report.
+Choose `--lang en` for an English report or `--lang zh` for Chinese (default). Run `dataleak /path/to/dataset --lang en --progress --open` to see scan stages and open the finished report. Without `--out`, consecutive scans use `reports/audit`, `reports/audit-2` and so on. An explicit output path never overwrites an earlier report.
 
 Search either filename or path. Use the arrow keys to move between pairs, **Y** to confirm a copy and **N** to reject it. Undo reverses the last change. Export `review.json` before closing, then import it into the same HTML file to resume. The report checks every pair before applying decisions. No decisions are stored in browser storage.
 

@@ -1,0 +1,55 @@
+name: Publish GitHub release to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload to PyPI after validation
+        required: true
+        default: false
+        type: boolean
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    if: github.ref_type == 'tag' && github.repository == 'jianjiang998-lab/DataLeak-AI'
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check version, release, package filenames and digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$tag" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          mkdir dist
+          wheel="dataleak_ai-${tag#v}-py3-none-any.whl"
+          source="dataleak_ai-${tag#v}.tar.gz"
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt -p "$wheel" -p "$source"
+          sha256sum "$wheel" "$source" > actual
+          grep -Fxf actual SHA256SUMS.txt | sort -u | diff - <(sort actual)
+          python -m pip install twine
+          python -m twine check --strict "$wheel" "$source"
+          mv "$wheel" "$source" dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-dist
+          path: dist/
+          retention-days: 1
+  publish:
+    needs: validate
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

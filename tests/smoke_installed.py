@@ -29,10 +29,16 @@ def smoke():
         shutil.copyfile(root / "train/a.png", root / "val/b.png")
         ImageOps.mirror(photo).save(root / "test/c.png")
         before = {p: p.read_bytes() for p in root.rglob("*.png")}
-        subprocess.run([command, str(root), "--out", "report"], cwd=base, check=True)
+        subprocess.run(
+            [command, str(root), "--lang", "en", "--out", "report"],
+            cwd=base,
+            check=True,
+        )
         assert before == {p: p.read_bytes() for p in root.rglob("*.png")}
         result = json.loads((base / "report/findings.json").read_text(encoding="utf8"))
-        assert (base / "report/report.html").is_file()
+        assert "Export review" in (base / "report/report.html").read_text(
+            encoding="utf8"
+        )
         assert len(result["images"]) == 3 and not result["skipped"]
         assert sorted(p["kind"] for p in result["pairs"]) == [
             "exact",

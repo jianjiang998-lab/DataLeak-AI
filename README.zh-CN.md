@@ -1,12 +1,12 @@
 # DataLeak AI · 图片数据集泄漏检查
 
-[English](README.md) · [下载 v0.26.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.26.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
+[English](README.md) · [下载 v0.27.0](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.27.0) · [研究记录](docs/history.zh-CN.md) · [MIT 许可证](LICENSE)
 
 **训练集里的照片，有没有被裁剪、翻转后放进测试集？** DataLeak AI 在本机比较训练集、验证集和测试集，生成可逐对核验的离线报告。你可以放大匹配区域、标记误报，再导出复核结果。
 
 ![手写数字旋转副本的离线复核界面](docs/preview.png)
 
-**无需安装即可体验。** 下载并解压源码包，用浏览器打开 [docs/demo.html](docs/demo.html)。在[实验总览](docs/index.html)中可以查看不同数据集的对照和局部定位结果。
+**[在线复核 24 对示例](https://jianjiang998-lab.github.io/DataLeak-AI/demo.html)**，也可以在 [演示首页](https://jianjiang998-lab.github.io/DataLeak-AI/#zh) 切换语言。默认生成中文报告，添加 `--lang en` 可生成英文报告。离线体验时可以单独下载 Release 中的 HTML，或 下载并解压源码包，用浏览器打开 [docs/demo.html](docs/demo.html)。在[实验总览](docs/index.html)中可以查看不同数据集的对照和局部定位结果。
 
 ## 第一次扫描
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak "/path/to/dataset" --out reports/first
 ```
 
-Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.26.0-py3-none-any.whl`。
+Windows 用户可在 PowerShell 中用 `py -3.12 -m venv .venv` 创建环境，再用 `.venv\Scripts\Activate.ps1` 激活。只用命令行时，也可以下载 Release 里的 wheel，在下载目录运行 `python -m pip install dataleak_ai-0.27.0-py3-none-any.whl`。
 
 把示例路径替换为数据集根目录。以下三个文件夹至少需要两个，可以保留类别子目录。
 

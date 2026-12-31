@@ -1,6 +1,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sys
 import webbrowser
 from contextlib import ExitStack
@@ -13,13 +14,31 @@ from . import __version__
 from .audit import audit
 
 
-def render(data):
+def report_template(lang):
+    package = files("dataleak")
+    source = package.joinpath("report.html").read_text(encoding="utf-8")
+    if lang == "zh":
+        return source
+    if lang != "en":
+        raise ValueError(f"Unknown report language: {lang}")
+    catalog = json.loads(package.joinpath("english.json").read_text(encoding="utf-8"))
+
+    # Only replace complete static text runs. Never translate paths or JSON.
+    def translate(match):
+        text = match[0]
+        key = text.strip(" ")
+        if key not in catalog:
+            return text
+        return text.replace(key, catalog[key], 1)
+
+    return re.sub(r"""[^<>"'`\n]+""", translate, source)
+
+
+def render(data, lang="zh"):
     # Never put untrusted paths directly into HTML or executable JavaScript.
     blob = json.dumps(data, ensure_ascii=True, allow_nan=False).replace("<", "\\u003c")
     return (
-        files("dataleak")
-        .joinpath("report.html")
-        .read_text(encoding="utf-8")
+        report_template(lang)
         .replace("__VERSION__", __version__)
         .replace("__REPORT_ID__", hashlib.sha256(blob.encode()).hexdigest())
         .replace("__DATA__", blob)
@@ -46,7 +65,7 @@ def check_output(out):
             )
 
 
-def write_report(data, out):
+def write_report(data, out, lang="zh"):
     check_output(out)
     out.mkdir(parents=True, exist_ok=True)
     report = out / "report.html"
@@ -58,7 +77,7 @@ def write_report(data, out):
         ],
     }
     compact.pop("previews", None)
-    html = render(data)
+    html = render(data, lang)
     with ExitStack() as cleanup:
         for path, content in [
             (
@@ -101,6 +120,12 @@ def main():
     parser = argparse.ArgumentParser(
         description="Audit train/val/test folders for image overlap.",
         epilog="Example: dataleak ./dataset --progress --open",
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("zh", "en"),
+        default="zh",
+        help="Offline report language (default: zh).",
     )
     parser.add_argument(
         "--version", action="version", version=f"DataLeak AI {__version__}"
@@ -215,7 +240,7 @@ def main():
             geometry=not args.no_geometry,
         )
         progress("save")
-        report = write_report(data, out)
+        report = write_report(data, out, args.lang)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
     print(

@@ -59,15 +59,19 @@ if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", headless=True)
         errors = []
-        for width in (375, 1280):
+        for width, lang in [(w, l) for w in (375, 1280) for l in ("en", "zh")]:
             page = browser.new_page(
                 viewport={"width": width, "height": 844}, offline=True
             )
             page.set_default_timeout(4000)
             page.on("pageerror", lambda e: errors.append(str(e)))
-            page.goto((Path(__file__).resolve().parents[1] / "docs/demo.html").as_uri())
+            demo = "demo.en.html" if lang == "en" else "demo.html"
+            page.goto((Path(__file__).resolve().parents[1] / "docs" / demo).as_uri())
+            assert page.locator("html").get_attribute("lang").startswith(lang)
+            if lang == "en":
+                assert page.get_by_role("button", name="Export review").is_visible()
             verify(page)
             assert not errors, errors
             page.close()
-            print(width, "passed")
+            print(lang, width, "passed")
         browser.close()

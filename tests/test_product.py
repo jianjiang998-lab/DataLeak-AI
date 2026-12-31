@@ -71,3 +71,36 @@ def test_packaged_demo():
     data = json.loads(text.split('id="data">', 1)[1].split("</script>", 1)[0])
     assert cli.render(data) == text
     assert "__REPORT_ID__" not in text
+
+
+def test_language_is_separate_from_data():
+    import re
+    from importlib.resources import files
+
+    english = cli.report_template("en")
+    assert '<html lang="en">' in english
+    assert not re.search("[一-鿿]", english)
+    catalog = json.loads(
+        files("dataleak").joinpath("english.json").read_text(encoding="utf8")
+    )
+    assert all(label in cli.report_template("zh") for label in catalog)
+    data = {"name": "待复核</script>", "images": [{"path": "test/完全相同.png"}]}
+    rendered = [cli.render(data, lang) for lang in ("zh", "en")]
+    for page in rendered:
+        blob = page.split('id="data">')[1].split("</script>")[0]
+        assert json.loads(blob) == data
+        assert "\\u003c/script>" in blob
+    assert re.findall("[0-9a-f]{64}", rendered[0]) == re.findall(
+        "[0-9a-f]{64}", rendered[1]
+    )
+    with pytest.raises(ValueError):
+        cli.render(data, "unknown")
+
+
+@pytest.mark.parametrize("lang", ["en", "zh"])
+def test_demo_in_sync(lang):
+    path = "demo.en.html" if lang == "en" else "demo.html"
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    demo = (docs / "demo.html").read_text(encoding="utf8")
+    data = json.loads(demo.split('id="data">')[1].split("</script>")[0])
+    assert cli.render(data, lang) == (docs / path).read_text(encoding="utf8")

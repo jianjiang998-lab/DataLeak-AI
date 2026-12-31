@@ -1,0 +1,6 @@
+include CHANGELOG.md CONTRIBUTING.md README.zh-CN.md 扫描图片.command
+include site/index.html
+recursive-include docs *.html *.md *.png
+recursive-include research *.py *.sh *.html *.md *.csv *.json *.txt
+recursive-include tests *.py
+include tools/update_demos.py

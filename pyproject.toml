@@ -35,7 +35,7 @@ dataleak = "dataleak.cli:main"
 version = {attr = "dataleak.__version__"}
 
 [tool.setuptools.package-data]
-dataleak = ["*.html","fusion.json","adaptive.json","generalize.json","correspondence.json","local_descriptor.npz","micro.npz","chroma.npz","joint.json","verifier.json","agreement.json","footprint.json","ranker.json","priority.json"]
+dataleak = ["*.html","english.json","fusion.json","adaptive.json","generalize.json","correspondence.json","local_descriptor.npz","micro.npz","chroma.npz","joint.json","verifier.json","agreement.json","footprint.json","ranker.json","priority.json"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]

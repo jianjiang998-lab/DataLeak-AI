@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.27.0
+
+- Generate an English offline report with `--lang en`. Chinese remains the default. Exported decisions use the same format across both languages.
+- Review 24 public sample pairs in either language on GitHub Pages or download either self-contained HTML file.
+- Add a source distribution and an opt-in release validation and publishing workflow for PyPI. GitHub Releases remains the verified download source.
+
 ## v0.26.0
 
 - Resume a review by importing its exported JSON into the same report. Invalid or mismatched files leave all decisions intact.
