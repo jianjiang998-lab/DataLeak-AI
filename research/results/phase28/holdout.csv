@@ -1,0 +1,9 @@
+mode,band,positive,candidates,recalled,source,located,wrong_source,misplaced,absent_fp
+native,all,120,11869,61,44,43,0,1,0
+native,0.10-0.13,40,4016,17,14,14,0,0,0
+native,0.13-0.16,40,3987,21,13,13,0,0,0
+native,0.16-0.20,40,3866,23,17,16,0,1,0
+extended,all,120,12253,63,46,45,0,1,0
+extended,0.10-0.13,40,4146,18,15,15,0,0,0
+extended,0.13-0.16,40,4117,22,14,14,0,0,0
+extended,0.16-0.20,40,3990,23,17,16,0,1,0

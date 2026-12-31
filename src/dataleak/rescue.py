@@ -83,17 +83,36 @@ def select(scores, ids, entry, count):
     return extra
 
 
-def expand(files, rgb, n, device, proposed, ids, records):
-    """Score new positions against competitors from both passes."""
-    added = set(select(score(rgb, n, ids, device), ids, proposed, 5))
-    if not added:
-        return [], added
+def verify_pass(files, device, added, records):
+    """Compare a new batch with every earlier competitor for the same query."""
     found = native.locate(files, added, device)
     rows = native.candidates(files, found, limit=5, starts=4)
-    extra = native.measure(files, rows)
+    records.extend(native.measure(files, rows))
+    return [p for p in native.decide(records) if (p["a"], p["b"]) in added]
+
+
+def expand(files, rgb, n, device, proposed, ids, records, *, extended=False):
+    """Spend two more slots only after the original five fail, reusing scores."""
+    scores = score(rgb, n, ids, device)
+    added = set(select(scores, ids, proposed, 5))
+    if not added:
+        return [], added
     active = set(ids)
-    combined = [r for r in records if r[0]["q"] in active] + extra
-    hits = [p for p in native.decide(combined) if (p["a"], p["b"]) in added]
+    combined = [r for r in records if r[0]["q"] in active]
+    hits = verify_pass(files, device, added, combined)
+    if extended:
+        covered = {p["b"] for p in hits}
+        mask = [j not in covered for j in ids]
+        if any(mask):
+            pending = [j for j in ids if j not in covered]
+            more = set(select(scores[mask], pending, proposed | added, 2))
+            if more:
+                remaining = [r for r in combined if r[0]["q"] not in covered]
+                second = verify_pass(files, device, more, remaining)
+                for p in second:
+                    p["alignment"]["extended"] = True
+                hits.extend(second)
+                added.update(more)
     for p in hits:
         p["alignment"]["supplemental"] = True
     return hits, added

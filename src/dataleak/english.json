@@ -249,5 +249,8 @@
   "自然图像 · CIFAR-10": "Natural images · CIFAR-10",
   "复测集共 66,000 对，其中 120 对同源。": "120 known matches among 66,000 holdout pairs. ",
   "找回": "Found",
-  "除固定阈值行外，模型阈值按各自开发集的 F1 选择。双模型交集要求两个分数都过线。分别校准一行按 DINOv2 / CLIP 顺序列出阈值，并保留传统方法的全部候选。": "Except for the fixed setting, thresholds maximize development F1. Agreement requires both scores to pass. Separate calibration lists DINOv2 then CLIP and includes all classic candidates. "
+  "除固定阈值行外，模型阈值按各自开发集的 F1 选择。双模型交集要求两个分数都过线。分别校准一行按 DINOv2 / CLIP 顺序列出阈值，并保留传统方法的全部候选。": "Except for the fixed setting, thresholds maximize development F1. Agreement requires both scores to pass. Separate calibration lists DINOv2 then CLIP and includes all classic candidates. ",
+  "扩展局部定位": "Extended localization",
+  "第二轮补查": "Second-pass matches",
+  "第二轮补查命中。请放大检查边界和重复纹理。": "Second-pass match. Zoom in to check edges and repeated textures."
 }

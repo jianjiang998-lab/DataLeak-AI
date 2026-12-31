@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.28.0
+
+- Add optional `--encoder extended` and a matching macOS launcher entry. Reuse thumbnail scores to verify up to two extra sources only after the existing supplemental search fails.
+- Filter second-pass matches in English or Chinese. Keep `native` unchanged for comparisons.
+- Share mode definitions across cached and uncached scans. Publish a [three-panel replay and separate end-to-end comparison](research/PHASE28.md).
+
 ## v0.27.0
 
 - Generate an English offline report with `--lang en`. Chinese remains the default. Exported decisions use the same format across both languages.

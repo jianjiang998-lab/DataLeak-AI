@@ -54,7 +54,7 @@ td:first-child,th:first-child{text-align:left}.study:not(#visionStudy) tr:last-c
 select{max-width:100%}.study .card{min-width:0;overflow:auto}.actions{flex-wrap:wrap}
 @media(max-width:640px){.tabs{gap:9px}.tabs button{padding:8px 0}nav small{letter-spacing:0}.metrics div{overflow-wrap:anywhere}}
 </style>
-<header><nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5"><rect x="3" y="3" width="19" height="19" rx="5" stroke="#58e3c3"/><rect x="10" y="10" width="19" height="19" rx="5" stroke="#fff"/></svg><div>DataLeak <span>AI</span></div></div><small><i></i>Offline report　 /　 v0.27.0</small></nav></header>
+<header><nav><div class="brand"><svg width="31" height="31" viewBox="0 0 32 32" fill="none" stroke-width="2.5"><rect x="3" y="3" width="19" height="19" rx="5" stroke="#58e3c3"/><rect x="10" y="10" width="19" height="19" rx="5" stroke="#fff"/></svg><div>DataLeak <span>AI</span></div></div><small><i></i>Offline report　 /　 v0.28.0</small></nav></header>
 <main>
 <div class="row"><div><h1>Review across splits</h1><p class="muted" id="subtitle"></p></div><div class="tools"><input id="file" type="file" accept=".json,application/json" hidden><button id="load">Import review</button><button class="primary" id="save">Export review</button></div></div>
 <p id="feedback" role="status" aria-live="polite"></p>
@@ -131,8 +131,8 @@ const modelNames={dinov2:'DINOv2',clip:'CLIP'};
 const modelStats=Object.entries(D.settings.encoders||{});
 if(modelStats.length){
  $('models').hidden=false;
- $('models').innerHTML=modelStats.map(([k,m])=>'<span><strong>'+modelNames[k]+'</strong>　'+m.dim+' dimensions　'+esc(m.device.toUpperCase())+'　'+m.extract_s.toFixed(2)+' s</span>').join('')+(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(D.settings.encoder)?'':'<span>Model matches '+P.filter(p=>p.kind==='embedding'||p.kind==='adaptive').length+' pairs</span>');
- if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(D.settings.encoder))$('filter').add(new Option('Model matches','embedding'));
+ $('models').innerHTML=modelStats.map(([k,m])=>'<span><strong>'+modelNames[k]+'</strong>　'+m.dim+' dimensions　'+esc(m.device.toUpperCase())+'　'+m.extract_s.toFixed(2)+' s</span>').join('')+(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(D.settings.encoder)?'':'<span>Model matches '+P.filter(p=>p.kind==='embedding'||p.kind==='adaptive').length+' pairs</span>');
+ if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(D.settings.encoder))$('filter').add(new Option('Model matches','embedding'));
 }
 if(D.settings.cache){
  const c=D.settings.cache;
@@ -162,18 +162,18 @@ if(D.settings.adaptive){
  const meta=D.settings.adaptive;
  names.adaptive='Adaptive fusion';
  names.angle='Rotation match';
- names.rectified=['retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)?'Geometry verified':'Rectified match';
- if(['rectify','retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant))$('filter').add(new Option(names.rectified,'rectified'));
+ names.rectified=['retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant)?'Geometry verified':'Rectified match';
+ if(['rectify','retrieve','efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant))$('filter').add(new Option(names.rectified,'rectified'));
  if(['generalize-angle','rectify','retrieve'].includes(meta.variant))$('filter').add(new Option('Rotation match','angle'));
- if(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
-   if(['priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
+ if(['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant)){
+   if(['priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant)){
     const n=meta.groups.reduce((s,g)=>s+g.uncertain,0);
     $('filter').add(new Option('Standard review','primary'));
     $('filter').add(new Option('Needs extra review','uncertain'));
     $('models').insertAdjacentHTML('afterbegin','<strong>Standard review '+(P.length-n)+' pairs · Extra review '+n+' pairs</strong>');
    }
-   if(['tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant)){
-    names.tiny=meta.variant==='native'?'High-resolution localization':meta.variant==='shear'?'Shear correction':meta.variant==='footprint'?'Native-scale verification':meta.variant==='consensus'?'Local consistency':meta.variant==='precise'?'Screenshot and learned verification':meta.variant==='joint'?'Joint ranking and local verification':meta.variant==='robust'?'Compound transforms and local correction':meta.variant==='micro'?'Micro descriptors and correction':'Tiny crop alignment';
+   if(['tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant)){
+    names.tiny=meta.variant==='extended'?'Extended localization':meta.variant==='native'?'High-resolution localization':meta.variant==='shear'?'Shear correction':meta.variant==='footprint'?'Native-scale verification':meta.variant==='consensus'?'Local consistency':meta.variant==='precise'?'Screenshot and learned verification':meta.variant==='joint'?'Joint ranking and local verification':meta.variant==='robust'?'Compound transforms and local correction':meta.variant==='micro'?'Micro descriptors and correction':'Tiny crop alignment';
     $('filter').add(new Option(names.tiny,'tiny'));
     for(const [key,title] of [['fine','Fine search'],['micro','Micro descriptor'],['chroma','Color shift search'],['tiny','Window refinement']]){
       const count=P.filter(p=>p.alignment?.descriptor===key).length;
@@ -185,7 +185,7 @@ if(D.settings.adaptive){
    $('filter').add(new Option(names.embedded,'embedded'));
    $('models').insertAdjacentHTML('afterbegin','<strong>Candidate ranking · Geometry '+meta.groups.reduce((s,g)=>s+g.registered,0)+' pairs · Screenshot matches '+meta.groups.reduce((s,g)=>s+g.embedded,0)+' pairs</strong>');
  }else $('models').insertAdjacentHTML('afterbegin','<strong>Adaptive · '+({retrieve:'Dense local search',rectify:'Rectification and local matching',full:'LightGlue',lite:'Lite',generalize:'Cross-domain scoring','generalize-angle':'Cross-domain scoring and rotation search'})[meta.variant]+(meta.variant==='retrieve'?'　New candidates '+meta.groups.reduce((s,g)=>s+g.extended-g.candidates,0)+' pairs · Fallback threshold 0.80':'　Threshold '+Number(meta.threshold).toFixed(3))+'</strong>');
- if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native'].includes(meta.variant))$('filter').add(new Option('Adaptive fusion','adaptive'));
+ if(!['efficient','tiny','priority','micro','robust','joint','precise','consensus','footprint','shear','native','extended'].includes(meta.variant))$('filter').add(new Option('Adaptive fusion','adaptive'));
  $('filter').add(new Option('Has crop box','hasbox'));
  const first=P.findIndex(p=>p.adaptive&&p.local);
  if(first>=0)selected=first;
@@ -239,6 +239,7 @@ function scores(p){
  }).join('')+'</div>';
 }
 if(D.skipped.length)$('warnings').innerHTML='<details><summary>Unreadable files '+D.skipped.length+' · Scan incomplete</summary>'+D.skipped.map(x=>esc(x.path)+' · '+esc(x.reason)).join('<br>')+'</details>';
+if(P.some(p=>p.alignment?.extended))$('filter').add(new Option('Second-pass matches','extended'));
 if(P.some(p=>p.alignment?.supplemental))$('filter').add(new Option('Full-gallery match','supplemental'));
 if(D.benchmarkLabels){
  $('filter').add(new Option('False positive','false_alarm'));
@@ -256,13 +257,13 @@ function caution(p){
  const route=source==='fine'?'Fine search':source==='micro'?'Micro descriptor':source==='chroma'?'Color shift search':source==='tiny'?'Window refinement':'';
  const context=route?'<strong>'+route+'</strong>　Search angle '+Number(p.alignment.angle)+'° · Locally refined'+(p.alignment.joint_rank?' · Joint rank '+Number(p.alignment.joint_rank)+' ':'')+'<br>':'';
  if(!r)return '';
- const title=p.alignment?.supplemental?'Full-gallery match. Zoom in to compare contours, borders and similar textures. ':r.reason==='native'?'High-resolution match. Check borders and repeating patterns. ':r.reason==='shear'?'Shear-corrected match. Compare edges and repeated patterns with the original. ':r.reason==='realign'?'Realigned across angles. Inspect details around the edges. ':r.reason==='soft'?'Low-contrast match. Check colors and outlines. ':r.reason==='footprint'?'Local match at original scale. Check patterns and edges. ':r.reason==='agreement'?'Edges and colors agree. Check for repeating textures. ':r.reason==='learned'?'Learned verifier suggestion. Check borders and details. ':r.reason==='competing'?'Another candidate is closer. Multiple sources may be valid. ':r.reason==='weak'?'Weak color and detail agreement. Check repeating textures and color edits. ':r.reason==='margin'?'Local features resemble false matches seen in training. Inspect color, texture and edges. ':'';
+ const title=p.alignment?.extended?'Second-pass match. Zoom in to check edges and repeated textures.':p.alignment?.supplemental?'Full-gallery match. Zoom in to compare contours, borders and similar textures. ':r.reason==='native'?'High-resolution match. Check borders and repeating patterns. ':r.reason==='shear'?'Shear-corrected match. Compare edges and repeated patterns with the original. ':r.reason==='realign'?'Realigned across angles. Inspect details around the edges. ':r.reason==='soft'?'Low-contrast match. Check colors and outlines. ':r.reason==='footprint'?'Local match at original scale. Check patterns and edges. ':r.reason==='agreement'?'Edges and colors agree. Check for repeating textures. ':r.reason==='learned'?'Learned verifier suggestion. Check borders and details. ':r.reason==='competing'?'Another candidate is closer. Multiple sources may be valid. ':r.reason==='weak'?'Weak color and detail agreement. Check repeating textures and color edits. ':r.reason==='margin'?'Local features resemble false matches seen in training. Inspect color, texture and edges. ':'';
  return '<div class="evidence">'+context+(title?'<strong>Extra review · '+title+'</strong><br>':'')+'Local error '+Number(r.error).toFixed(2)+'　Gap to best '+Number(r.gap).toFixed(2)+'　High-frequency correlation '+Number(r.detail).toFixed(3)+(r.margin==null?'':'　Model score '+Number(r.margin).toFixed(2))+'. Smaller errors mean closer matches. Scores below −1 need extra review. </div>';
 }
 function render(){
  $('metrics').innerHTML=[['Images scanned',I.length],['Identical pairs',states.filter(v=>v==='exact').length],['Pending pairs',states.filter(v=>v==='pending').length],['Suggested exclusions',excluded().length]].map(([s,n])=>'<div><small>'+s+'</small><b class="num">'+n.toLocaleString()+'</b></div>').join('');
  const f=$('filter').value,q=$('query').value.trim().toLowerCase();
- visible=P.map((p,i)=>i).filter(i=>f==='all'||states[i]===f||P[i].kind===f||(f==='supplemental'&&P[i].alignment?.supplemental)||(f==='misplaced'&&P[i].positionError>0.1)||(f==='localized'&&Number.isFinite(P[i].positionError)&&P[i].positionError<=0.1)||(f==='hasbox'&&P[i].local)||(f==='primary'&&!P[i].review?.reason)||(f==='uncertain'&&P[i].review?.reason)||(f.startsWith('route_')&&P[i].alignment?.descriptor===f.slice(6))||P[i].benchmark===f)
+ visible=P.map((p,i)=>i).filter(i=>f==='all'||states[i]===f||P[i].kind===f||(f==='extended'&&P[i].alignment?.extended)||(f==='supplemental'&&P[i].alignment?.supplemental)||(f==='misplaced'&&P[i].positionError>0.1)||(f==='localized'&&Number.isFinite(P[i].positionError)&&P[i].positionError<=0.1)||(f==='hasbox'&&P[i].local)||(f==='primary'&&!P[i].review?.reason)||(f==='uncertain'&&P[i].review?.reason)||(f.startsWith('route_')&&P[i].alignment?.descriptor===f.slice(6))||P[i].benchmark===f)
  .filter(i=>!q||paths[P[i].a].includes(q)||paths[P[i].b].includes(q));
  if(!visible.includes(selected))selected=visible[0];
  const pos=visible.indexOf(selected);

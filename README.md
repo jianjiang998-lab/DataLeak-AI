@@ -1,6 +1,6 @@
 # DataLeak AI
 
-[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.27.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
+[中文](README.zh-CN.md) · [Downloads](https://github.com/jianjiang998-lab/DataLeak-AI/releases/tag/v0.28.0) · [Experiments](docs/history.md) · [MIT](LICENSE)
 
 **Find images that cross the train, validation and test splits of a dataset.** DataLeak AI runs locally and produces a reviewable HTML report. It detects exact duplicates, suggests visually similar pairs and can locate a small crop inside a larger photo.
 
@@ -19,7 +19,7 @@ python -m pip install .
 dataleak /path/to/dataset --lang en --out reports/first
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.27.0-py3-none-any.whl`.
+On Windows, create the environment with `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Alternatively, install the wheel from the GitHub release with `python -m pip install dataleak_ai-0.28.0-py3-none-any.whl`.
 
 Point the scanner at the parent of at least two split directories. Nested class folders are supported.
 
@@ -46,6 +46,9 @@ Search either filename or path. Use the arrow keys to move between pairs, **Y** 
 | Photo similarity | `dinov2`, `clip`, `both` | Vision extras and selected checkpoints |
 | Match screenshots and verify local geometry | `efficient` | Local extras and DINOv2 |
 | Search for extremely small crops | `native` (experimental) | Local extras and DINOv2, higher runtime |
+| Check two more sources after an unresolved crop search | `extended` (experimental) | Same as native, extra local verification |
+
+Use the **Second-pass matches** filter to inspect any additional results. The first five supplemental candidates and the original verification thresholds are preserved. See the [comparison and limitations](research/PHASE28.md).
 
 For the experimental crop scanner, run the following from the source directory.
 

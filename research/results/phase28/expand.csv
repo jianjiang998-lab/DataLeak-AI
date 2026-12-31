@@ -1,0 +1,16 @@
+dataset,mode,positive,extra,recalled,small_recalled,correct,small_correct,wrong_source,wrong_location
+coco,native,240,0,157,47,23,8,0,1
+coco,192,240,716,165,51,30,12,0,1
+coco,156,240,716,160,47,25,8,0,1
+coco,238,240,716,165,53,30,13,0,1
+coco,alt,240,716,166,52,30,12,0,1
+stress,native,360,0,229,71,28,8,0,0
+stress,192,360,1130,232,74,30,10,0,0
+stress,156,360,1130,236,74,32,10,0,0
+stress,238,360,1130,233,73,32,10,0,0
+stress,alt,360,1130,237,75,34,11,0,0
+scenes,native,120,0,72,19,8,1,0,0
+scenes,192,120,384,76,20,12,2,0,0
+scenes,156,120,384,74,21,8,1,0,0
+scenes,238,120,384,75,21,10,2,0,0
+scenes,alt,120,384,73,20,8,1,0,0

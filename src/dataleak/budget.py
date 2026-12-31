@@ -7,6 +7,7 @@ from itertools import islice, pairwise
 import numpy as np
 from scipy.special import expit
 
+from .modes import CROP_MODES, REVIEW_MODES
 from .retrieval import channels, top
 
 BRANCHES = ("global", "patch", "trained", "tile")
@@ -95,6 +96,9 @@ def shortlist(results, n):
 
 def verification_options(variant):
     """Shared by cold scans and cached batches."""
+    extended = variant == "extended"
+    if extended:
+        variant = "native"
     if variant not in (
         "micro",
         "robust",
@@ -116,6 +120,7 @@ def verification_options(variant):
         "footprint_mode": variant in ("footprint", "shear", "native"),
         "shear_mode": variant in ("shear", "native"),
         "native_mode": variant == "native",
+        "extended": extended,
     }
 
 
@@ -135,6 +140,7 @@ def group(
     footprint_mode=False,
     shear_mode=False,
     native_mode=False,
+    extended=False,
 ):
     from . import embedded, retrieval, tiles, tiny
 
@@ -187,7 +193,9 @@ def group(
         from . import guard, native, peak, rescue
 
         def supplement(ids, records):
-            hits, extra = rescue.expand(paths, rgb, n, device, proposed, ids, records)
+            hits, extra = rescue.expand(
+                paths, rgb, n, device, proposed, ids, records, extended=extended
+            )
             proposed.update(extra)
             return hits
 
@@ -245,18 +253,7 @@ def scan(root, items, base, dense, variant="efficient", **options):
             "dense": dense if len(ids) == len(items) else dense[ids],
         }
         args = {}
-        if variant in (
-            "tiny",
-            "priority",
-            "micro",
-            "robust",
-            "joint",
-            "precise",
-            "consensus",
-            "footprint",
-            "shear",
-            "native",
-        ):
+        if variant in CROP_MODES:
             args["ratios"] = [items[i].size[0] / items[i].size[1] for i in right]
         args.update(verification_options(variant))
         hits, meta = group(
@@ -266,17 +263,7 @@ def scan(root, items, base, dense, variant="efficient", **options):
             from .priority import prioritize
 
             hits = prioritize([paths[i] for i in ids], hits)
-        if variant in (
-            "micro",
-            "priority",
-            "robust",
-            "joint",
-            "precise",
-            "consensus",
-            "footprint",
-            "shear",
-            "native",
-        ):
+        if variant in REVIEW_MODES:
             meta["uncertain"] = sum(
                 bool(p.get("review", {}).get("reason")) for p in hits
             )
@@ -284,16 +271,6 @@ def scan(root, items, base, dense, variant="efficient", **options):
         results.extend({**p, "a": ids[p["a"]], "b": ids[p["b"]]} for p in hits)
         if len(results) > MAX_PAIRS:
             raise ValueError("Over 5,000 pairs. Use a smaller subset.")
-    if variant in (
-        "priority",
-        "micro",
-        "robust",
-        "joint",
-        "precise",
-        "consensus",
-        "footprint",
-        "shear",
-        "native",
-    ):
+    if variant in REVIEW_MODES:
         results.sort(key=lambda p: bool(p.get("review", {}).get("reason")))
     return results, {"encoders": {"dinov2": stats}, "adaptive": info}

@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .audit import MAX_PAIRS, SPLITS
+from .modes import CACHE_MODES, DENSE_MODES
 
 # repo, revision, safetensors filename, expected SHA-256, output dimension
 MODELS = {
@@ -243,20 +244,7 @@ def merge(items, base, vectors, thresholds):
 
 
 def augment(root, items, base, encoder, dino_min, clip_min, cache_dir=None, **options):
-    if encoder in (
-        "retrieve",
-        "efficient",
-        "tiny",
-        "priority",
-        "micro",
-        "robust",
-        "joint",
-        "precise",
-        "consensus",
-        "footprint",
-        "shear",
-        "native",
-    ):
+    if encoder in DENSE_MODES:
         with tempfile.TemporaryDirectory(prefix="dataleak-") as tmp:
             dense = np.memmap(
                 Path(tmp) / "dense.dat",
@@ -271,19 +259,7 @@ def augment(root, items, base, encoder, dino_min, clip_min, cache_dir=None, **op
                     return cached_scan(
                         root, items, base, dense, encoder, cache_dir, **options
                     )
-                if encoder in (
-                    "efficient",
-                    "tiny",
-                    "priority",
-                    "micro",
-                    "robust",
-                    "joint",
-                    "precise",
-                    "consensus",
-                    "footprint",
-                    "shear",
-                    "native",
-                ):
+                if encoder in CACHE_MODES:
                     from .budget import scan
 
                     return scan(root, items, base, dense, variant=encoder, **options)

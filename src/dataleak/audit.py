@@ -15,6 +15,8 @@ from PIL import Image, ImageOps
 from scipy.fft import dctn
 from scipy.spatial.distance import cdist
 
+from .modes import CACHE_MODES, CROP_MODES, DENSE_MODES, ENCODERS
+
 SPLITS = ("train", "val", "test")
 EXT = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
 MAX_IMAGES = 10000
@@ -213,43 +215,15 @@ def audit(
     progress=None,
     **settings,
 ):
-    if cache_dir is not None and encoder not in (
-        "efficient",
-        "tiny",
-        "priority",
-        "micro",
-        "robust",
-        "joint",
-        "precise",
-        "consensus",
-        "footprint",
-        "shear",
-        "native",
-    ):
+    if cache_dir is not None and encoder not in CACHE_MODES:
         raise ValueError(
-            "--cache-dir supports efficient, tiny, priority, micro, robust, joint, precise, consensus, footprint, shear and native only."
+            "--cache-dir supports efficient, tiny, priority, micro, robust, joint, precise, consensus, footprint, shear, native and extended only."
         )
     if progress:
         progress("read", 0, None)
     items, skips = collect(
         Path(root),
-        12000
-        if encoder
-        in (
-            "retrieve",
-            "efficient",
-            "tiny",
-            "priority",
-            "micro",
-            "robust",
-            "joint",
-            "precise",
-            "consensus",
-            "footprint",
-            "shear",
-            "native",
-        )
-        else None,
+        12000 if encoder in DENSE_MODES else None,
         progress=progress,
     )
     params = {
@@ -265,31 +239,7 @@ def audit(
     if encoder != "classic":
         from .embeddings import augment
 
-        if encoder not in (
-            "dinov2",
-            "clip",
-            "both",
-            "fusion",
-            "local",
-            "hybrid",
-            "adaptive",
-            "adaptive-glue",
-            "generalize",
-            "generalize-angle",
-            "rectify",
-            "retrieve",
-            "efficient",
-            "tiny",
-            "priority",
-            "micro",
-            "robust",
-            "joint",
-            "precise",
-            "consensus",
-            "footprint",
-            "shear",
-            "native",
-        ):
+        if encoder not in ENCODERS:
             raise ValueError("Unknown encoder")
         if progress:
             progress("vision", len(items), None)
@@ -324,18 +274,7 @@ def audit(
             for i, x in enumerate(items)
         ],
     }
-    if encoder in (
-        "tiny",
-        "priority",
-        "micro",
-        "robust",
-        "joint",
-        "precise",
-        "consensus",
-        "footprint",
-        "shear",
-        "native",
-    ):
+    if encoder in CROP_MODES:
         from .tiny import previews
 
         data["previews"] = previews(root, data["images"], pairs)

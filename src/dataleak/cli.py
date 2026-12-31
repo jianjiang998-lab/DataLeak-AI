@@ -12,6 +12,7 @@ from time import monotonic
 
 from . import __version__
 from .audit import audit
+from .modes import ENCODERS
 
 
 def report_template(lang):
@@ -167,34 +168,9 @@ def main():
     )
     parser.add_argument(
         "--encoder",
-        choices=[
-            "classic",
-            "dinov2",
-            "clip",
-            "both",
-            "fusion",
-            "local",
-            "hybrid",
-            "adaptive",
-            "adaptive-glue",
-            "generalize",
-            "generalize-angle",
-            "rectify",
-            "retrieve",
-            "efficient",
-            "tiny",
-            "priority",
-            "micro",
-            "robust",
-            "joint",
-            "precise",
-            "consensus",
-            "footprint",
-            "shear",
-            "native",
-        ],
+        choices=ENCODERS,
         default="classic",
-        help="Default: classic (no models). For photos use dinov2 or clip. For screenshots use efficient, for extreme crops use native. For these local modes install .[local] and use --download once.",
+        help="Default: classic (no models). For photos use dinov2 or clip. For screenshots use efficient, for extreme crops use native or extended (two additional candidates). For these local modes install .[local] and use --download once.",
     )
     parser.add_argument(
         "--device", choices=["auto", "mps", "cpu", "cuda"], default="auto"
@@ -208,7 +184,7 @@ def main():
     parser.add_argument(
         "--cache-dir",
         type=Path,
-        help="Opt in to a persistent local cache outside the dataset for efficient, tiny, priority, micro, robust, joint, precise, consensus, footprint, shear and native.",
+        help="Opt in to a persistent local cache outside the dataset for efficient, tiny, priority, micro, robust, joint, precise, consensus, footprint, shear, native and extended.",
     )
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--dino-min", type=float, default=0.98)

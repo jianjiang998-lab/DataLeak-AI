@@ -1,5 +1,8 @@
 name: tests
 on: [push, pull_request]
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 permissions:
   contents: read
 env:

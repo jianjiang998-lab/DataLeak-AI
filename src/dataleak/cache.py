@@ -13,6 +13,7 @@ import numpy as np
 
 from . import budget, embeddings
 from .audit import MAX_PAIRS, SPLITS
+from .modes import CROP_MODES, REVIEW_MODES
 
 
 def digest(parts):
@@ -203,19 +204,7 @@ def scan(root, items, base, dense, variant, cache_dir, **options):
                 subset = [paths[i] for i in ids]
                 ratios = (
                     [items[i].size[0] / items[i].size[1] for i in missing]
-                    if variant
-                    in (
-                        "tiny",
-                        "priority",
-                        "micro",
-                        "robust",
-                        "joint",
-                        "precise",
-                        "consensus",
-                        "footprint",
-                        "shear",
-                        "native",
-                    )
+                    if variant in CROP_MODES
                     else None
                 )
                 counts = {}
@@ -273,17 +262,7 @@ def scan(root, items, base, dense, variant, cache_dir, **options):
                     if len(results) > MAX_PAIRS:
                         raise ValueError("Over 5,000 pairs. Use a smaller subset.")
             info["groups"].append(meta)
-    if variant in (
-        "priority",
-        "micro",
-        "robust",
-        "joint",
-        "precise",
-        "consensus",
-        "footprint",
-        "shear",
-        "native",
-    ):
+    if variant in REVIEW_MODES:
         results.sort(key=lambda p: bool(p.get("review", {}).get("reason")))
     repo, rev, _, _, dim = embeddings.MODELS["dinov2"]
     stats = {

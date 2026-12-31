@@ -15,10 +15,11 @@ else
   folder="$(/usr/bin/osascript -e 'POSIX path of (choose folder with prompt "选择包含 train、val、test 中至少两个子目录的数据集")')" || exit 0
   mode="$(/usr/bin/osascript -e 'set picked to choose from list {"快速 · 传统查重", "照片 · DINOv2", "实验 · 候选排序与截图定位", "实验 · 高分辨率局部定位", "更多模式…"} with prompt "传统查重无需下载模型。视觉模式需要预先安装依赖和权重。" default items {"快速 · 传统查重"}' -e 'if picked is false then return "cancel"' -e 'return item 1 of picked')" || exit 0
   if [[ "$mode" == "更多模式…" ]]; then
-    mode="$(/usr/bin/osascript -e 'set picked to choose from list {"实验 · 高分辨率局部定位", "实验 · 错切校正检索", "实验 · 原图尺度核验", "实验 · 局部一致性核验", "实验 · 截图与局部复核", "实验 · 联合排序与极端裁剪", "实验 · 复合裁剪与色偏检索", "实验 · 极端裁剪检索", "复扫 · 误报分层（本地缓存）", "实验 · 误报分层复核", "实验 · 极小裁剪搜索", "实验 · 候选排序与截图定位", "实验 · 密集局部检索", "实验 · 几何校正与局部匹配", "实验 · 跨域评分", "实验 · 跨域评分和旋转搜索", "实验 · 自适应轻量版", "实验 · 自适应 LightGlue", "实验 · 复合变换匹配", "实验 · 局部裁剪匹配", "实验 · 融合查重", "照片 · DINOv2", "照片 · DINOv2 + CLIP", "照片 · CLIP", "通用 · 严格双模型", "快速 · 传统查重"} with prompt "首次使用请选择传统查重。视觉模式需要先在终端安装依赖并下载相应权重。" default items {"快速 · 传统查重"}' -e 'if picked is false then return "cancel"' -e 'return item 1 of picked')" || exit 0
+    mode="$(/usr/bin/osascript -e 'set picked to choose from list {"实验 · 扩展局部定位", "实验 · 高分辨率局部定位", "实验 · 错切校正检索", "实验 · 原图尺度核验", "实验 · 局部一致性核验", "实验 · 截图与局部复核", "实验 · 联合排序与极端裁剪", "实验 · 复合裁剪与色偏检索", "实验 · 极端裁剪检索", "复扫 · 误报分层（本地缓存）", "实验 · 误报分层复核", "实验 · 极小裁剪搜索", "实验 · 候选排序与截图定位", "实验 · 密集局部检索", "实验 · 几何校正与局部匹配", "实验 · 跨域评分", "实验 · 跨域评分和旋转搜索", "实验 · 自适应轻量版", "实验 · 自适应 LightGlue", "实验 · 复合变换匹配", "实验 · 局部裁剪匹配", "实验 · 融合查重", "照片 · DINOv2", "照片 · DINOv2 + CLIP", "照片 · CLIP", "通用 · 严格双模型", "快速 · 传统查重"} with prompt "首次使用请选择传统查重。视觉模式需要先在终端安装依赖并下载相应权重。" default items {"快速 · 传统查重"}' -e 'if picked is false then return "cancel"' -e 'return item 1 of picked')" || exit 0
   fi
 fi
 case "$mode" in
+  "实验 · 扩展局部定位"|extended) scan_flags=(--encoder extended);;
   "实验 · 高分辨率局部定位"|native) scan_flags=(--encoder native);;
   "实验 · 错切校正检索"|shear) scan_flags=(--encoder shear);;
   "实验 · 原图尺度核验"|footprint) scan_flags=(--encoder footprint);;
